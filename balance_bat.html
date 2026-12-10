@@ -1,0 +1,2607 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>ГИДРО-ПРОЕКТ 4К | Расчёт, схема и пусконаладка системы отопления</title>
+
+  <!-- PWA Мета-теги для Android (Chrome) и iOS (Safari) -->
+  <meta name="theme-color" content="#141619" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Гидро-4К" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="application-name" content="Гидро-4К" />
+  <meta name="description" content="Инженерное PWA-приложение для расчёта, балансировки и ПНР 4-контурной системы отопления ППР 25x4.2" />
+  <link rel="manifest" href="./manifest.json" />
+  <link id="pwa-apple-icon" rel="apple-touch-icon" sizes="180x180" href="./icon.svg" />
+  <link id="pwa-favicon" rel="icon" type="image/svg+xml" href="./icon.svg" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    if (window.tailwind) {
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              graphite: {
+                950: '#0D0E10',
+                900: '#141619',
+                850: '#191C20',
+                800: '#1F2328',
+                700: '#2A2F37',
+                600: '#3B424D',
+              },
+              volt: {
+                400: '#FDE047',
+                500: '#FACC15',
+                600: '#EAB308',
+              }
+            },
+            fontFamily: {
+              sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+              mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+            }
+          }
+        }
+      };
+    }
+  </script>
+  <style>
+    /* ======================================================================= */
+    /* ПОЛНЫЙ АВТОНОМНЫЙ ОФЛАЙН-CSS (РАБОТАЕТ НА ANDROID И IPHONE БЕЗ ИНТЕРНЕТА) */
+    /* ======================================================================= */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: #141619;
+      color: #F8FAFC;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Inter, Arial, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      overflow-x: hidden;
+    }
+
+    /* Палитра */
+    .bg-graphite-950 { background-color: #0D0E10; }
+    .bg-graphite-900 { background-color: #141619; }
+    .bg-graphite-850 { background-color: #191C20; }
+    .bg-graphite-800 { background-color: #1F2328; }
+    .bg-volt-500 { background-color: #FACC15; }
+    .bg-volt-500\/10 { background-color: rgba(250, 204, 21, 0.10); }
+    .bg-volt-500\/15 { background-color: rgba(250, 204, 21, 0.15); }
+    .bg-volt-500\/20 { background-color: rgba(250, 204, 21, 0.20); }
+    .bg-volt-500\/80 { background-color: rgba(250, 204, 21, 0.80); }
+    .bg-cyan-500\/20 { background-color: rgba(6, 182, 212, 0.20); }
+    .bg-emerald-500\/20 { background-color: rgba(16, 185, 129, 0.20); }
+    .bg-rose-500\/20 { background-color: rgba(244, 63, 94, 0.20); }
+    .bg-amber-500\/10 { background-color: rgba(245, 158, 11, 0.10); }
+    .bg-rose-500 { background-color: #F43F5E; }
+    .bg-sky-400 { background-color: #38BDF8; }
+    .bg-emerald-400 { background-color: #34D399; }
+    .bg-amber-400 { background-color: #FBBF24; }
+    .bg-slate-500 { background-color: #64748B; }
+
+    .text-graphite-950 { color: #0D0E10; }
+    .text-volt-400 { color: #FDE047; }
+    .text-cyan-300 { color: #67E8F9; }
+    .text-cyan-400 { color: #22D3EE; }
+    .text-emerald-400 { color: #34D399; }
+    .text-amber-400 { color: #FBBF24; }
+    .text-rose-400 { color: #FB7185; }
+    .text-slate-200 { color: #E2E8F0; }
+    .text-slate-300 { color: #CBD5E1; }
+    .text-slate-400 { color: #94A3B8; }
+    .text-white { color: #FFFFFF; }
+
+    .border-graphite-800 { border-color: #1F2328; }
+    .border-graphite-700 { border-color: #2A2F37; }
+    .border-graphite-600 { border-color: #3B424D; }
+    .border-volt-500 { border-color: #FACC15; }
+    .border-volt-500\/40 { border-color: rgba(250, 204, 21, 0.40); }
+    .border-volt-500\/50 { border-color: rgba(250, 204, 21, 0.50); }
+    .border-cyan-500\/50 { border-color: rgba(6, 182, 212, 0.50); }
+    .border-emerald-500\/40 { border-color: rgba(16, 185, 129, 0.40); }
+    .border-amber-500\/40 { border-color: rgba(245, 158, 11, 0.40); }
+    .border-amber-500\/50 { border-color: rgba(245, 158, 11, 0.50); }
+    .border-rose-500\/40 { border-color: rgba(244, 63, 94, 0.40); }
+
+    /* Базовая геометрия и сетка */
+    .hidden { display: none !important; }
+    .block { display: block; }
+    .inline-block { display: inline-block; }
+    .flex { display: flex; }
+    .flex-col { flex-direction: column; }
+    .flex-wrap { flex-wrap: wrap; }
+    .flex-1 { flex: 1 1 0%; }
+    .shrink-0 { flex-shrink: 0; }
+    .items-center { align-items: center; }
+    .items-start { align-items: flex-start; }
+    .items-end { align-items: flex-end; }
+    .justify-between { justify-content: space-between; }
+    .justify-center { justify-content: center; }
+    .justify-end { justify-content: flex-end; }
+    .grid { display: grid; }
+    .grid-cols-1 { grid-template-columns: repeat(1, minmax(0, 1fr)); }
+    .grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .col-span-2 { grid-column: span 2 / span 2; }
+    .gap-1 { gap: 0.25rem; }
+    .gap-1\.5 { gap: 0.375rem; }
+    .gap-2 { gap: 0.5rem; }
+    .gap-2\.5 { gap: 0.625rem; }
+    .gap-3 { gap: 0.75rem; }
+    .gap-4 { gap: 1rem; }
+
+    .min-h-screen { min-height: 100vh; }
+    .min-h-\[540px\] { min-height: 360px; }
+    .max-h-\[540px\] { max-height: 540px; }
+    .w-full { width: 100%; }
+    .w-2 { width: 0.5rem; }
+    .h-2 { height: 0.5rem; }
+    .w-2\.5 { width: 0.625rem; }
+    .h-2\.5 { height: 0.625rem; }
+    .w-3 { width: 0.75rem; }
+    .h-1 { height: 0.25rem; }
+    .w-4 { width: 1rem; }
+    .h-4 { height: 1rem; }
+    .w-8 { width: 2rem; }
+    .h-8 { height: 2rem; }
+    .w-10 { width: 2.5rem; }
+    .h-10 { height: 2.5rem; }
+    .w-12 { width: 3rem; }
+    .w-16 { width: 4rem; }
+    .w-20 { width: 5rem; }
+    .w-28 { width: 7rem; }
+    .h-36 { height: 9rem; }
+    .h-full { height: 100%; }
+    .max-w-\[1600px\] { max-width: 1600px; }
+    .max-w-\[280px\] { max-width: 280px; }
+    .mx-auto { margin-left: auto; margin-right: auto; }
+
+    .p-0\.5 { padding: 0.125rem; }
+    .p-2 { padding: 0.5rem; }
+    .p-2\.5 { padding: 0.625rem; }
+    .p-3 { padding: 0.75rem; }
+    .p-3\.5 { padding: 0.875rem; }
+    .p-4 { padding: 1rem; }
+    .px-1\.5 { padding-left: 0.375rem; padding-right: 0.375rem; }
+    .px-2 { padding-left: 0.5rem; padding-right: 0.5rem; }
+    .px-2\.5 { padding-left: 0.625rem; padding-right: 0.625rem; }
+    .px-3 { padding-left: 0.75rem; padding-right: 0.75rem; }
+    .px-3\.5 { padding-left: 0.875rem; padding-right: 0.875rem; }
+    .px-4 { padding-left: 1rem; padding-right: 1rem; }
+    .py-0\.5 { padding-top: 0.125rem; padding-bottom: 0.125rem; }
+    .py-1 { padding-top: 0.25rem; padding-bottom: 0.25rem; }
+    .py-1\.5 { padding-top: 0.375rem; padding-bottom: 0.375rem; }
+    .py-2 { padding-top: 0.5rem; padding-bottom: 0.5rem; }
+    .py-2\.5 { padding-top: 0.625rem; padding-bottom: 0.625rem; }
+    .py-3 { padding-top: 0.75rem; padding-bottom: 0.75rem; }
+    .py-4 { padding-top: 1rem; padding-bottom: 1rem; }
+    .pt-1 { padding-top: 0.25rem; }
+    .pt-1\.5 { padding-top: 0.375rem; }
+    .pt-4 { padding-top: 1rem; }
+    .pb-1 { padding-bottom: 0.25rem; }
+    .pb-2 { padding-bottom: 0.5rem; }
+    .pb-2\.5 { padding-bottom: 0.625rem; }
+    .pr-1 { padding-right: 0.25rem; }
+    .pl-4 { padding-left: 1rem; }
+    .mt-0\.5 { margin-top: 0.125rem; }
+    .mt-1 { margin-top: 0.25rem; }
+    .mt-1\.5 { margin-top: 0.375rem; }
+    .mt-3 { margin-top: 0.75rem; }
+    .mb-1 { margin-bottom: 0.25rem; }
+    .mb-1\.5 { margin-bottom: 0.375rem; }
+    .mb-2 { margin-bottom: 0.5rem; }
+    .mb-3 { margin-bottom: 0.75rem; }
+
+    .space-y-1 > * + * { margin-top: 0.25rem; }
+    .space-y-1\.5 > * + * { margin-top: 0.375rem; }
+    .space-y-2 > * + * { margin-top: 0.5rem; }
+    .space-y-3 > * + * { margin-top: 0.75rem; }
+    .space-y-4 > * + * { margin-top: 1rem; }
+
+    .border { border-width: 1px; border-style: solid; }
+    .border-t { border-top-width: 1px; border-top-style: solid; }
+    .border-t-2 { border-top-width: 2px; border-top-style: solid; }
+    .border-b { border-bottom-width: 1px; border-bottom-style: solid; }
+    .border-b-2 { border-bottom-width: 2px; border-bottom-style: solid; }
+    .border-transparent { border-color: transparent; }
+    .rounded { border-radius: 0.25rem; }
+    .rounded-md { border-radius: 0.375rem; }
+    .rounded-lg { border-radius: 0.5rem; }
+    .rounded-xl { border-radius: 0.75rem; }
+    .rounded-full { border-radius: 9999px; }
+    .rounded-t { border-top-left-radius: 0.25rem; border-top-right-radius: 0.25rem; }
+
+    .font-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    .font-sans { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Inter, sans-serif; }
+    .font-semibold { font-weight: 600; }
+    .font-bold { font-weight: 700; }
+    .font-extrabold { font-weight: 800; }
+    .uppercase { text-transform: uppercase; }
+    .tracking-tight { letter-spacing: -0.025em; }
+    .tracking-wide { letter-spacing: 0.025em; }
+    .tracking-wider { letter-spacing: 0.05em; }
+    .leading-relaxed { line-height: 1.625; }
+    .whitespace-nowrap { white-space: nowrap; }
+    .text-left { text-align: left; }
+    .text-center { text-align: center; }
+    .text-right { text-align: right; }
+    .line-through { text-decoration: line-through; }
+
+    .text-\[10px\] { font-size: 10px; }
+    .text-\[11px\] { font-size: 11px; }
+    .text-xs { font-size: 0.75rem; line-height: 1rem; }
+    .text-sm { font-size: 0.875rem; line-height: 1.25rem; }
+    .text-base { font-size: 1rem; line-height: 1.5rem; }
+    .text-lg { font-size: 1.125rem; line-height: 1.75rem; }
+    .text-xl { font-size: 1.25rem; line-height: 1.75rem; }
+    .text-2xl { font-size: 1.5rem; line-height: 2rem; }
+    .text-3xl { font-size: 1.875rem; line-height: 2.25rem; }
+
+    .overflow-hidden { overflow: hidden; }
+    .overflow-x-auto { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .overflow-y-auto { overflow-y: auto; }
+    .relative { position: relative; }
+    .fixed { position: fixed; }
+    .bottom-4 { bottom: 1rem; }
+    .right-4 { right: 1rem; }
+    .z-40 { z-index: 40; }
+    .z-50 { z-index: 50; }
+    .cursor-pointer { cursor: pointer; }
+    .select-none { user-select: none; }
+    .list-disc { list-style-type: disc; }
+    .border-collapse { border-collapse: collapse; }
+    .divide-y > * + * { border-top-width: 1px; border-top-style: solid; border-color: rgba(42, 47, 55, 0.7); }
+    table { width: 100%; }
+    button, input, select { font-family: inherit; }
+
+    @media (min-width: 640px) {
+      .sm\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .sm\:grid-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .sm\:col-span-2 { grid-column: span 2 / span 2; }
+      .sm\:flex-row { flex-direction: row; }
+      .sm\:items-center { align-items: center; }
+      .sm\:text-sm { font-size: 0.875rem; }
+      .sm\:text-base { font-size: 1rem; }
+      .sm\:text-lg { font-size: 1.125rem; }
+      .sm\:text-2xl { font-size: 1.5rem; }
+    }
+    @media (min-width: 768px) {
+      .md\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .md\:grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .md\:flex-row { flex-direction: row; }
+      .md\:items-center { align-items: center; }
+    }
+    @media (min-width: 1024px) {
+      .lg\:grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .lg\:grid-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .lg\:grid-cols-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+      .lg\:grid-cols-12 { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+      .lg\:col-span-2 { grid-column: span 2 / span 2; }
+      .lg\:col-span-4 { grid-column: span 4 / span 4; }
+      .lg\:col-span-5 { grid-column: span 5 / span 5; }
+      .lg\:col-span-6 { grid-column: span 6 / span 6; }
+      .lg\:col-span-7 { grid-column: span 7 / span 7; }
+      .lg\:col-span-8 { grid-column: span 8 / span 8; }
+      .lg\:col-span-1 { grid-column: span 1 / span 1; }
+      .lg\:flex-row { flex-direction: row; }
+      .lg\:items-center { align-items: center; }
+      .lg\:justify-between { justify-content: space-between; }
+    }
+    @media (min-width: 1280px) {
+      .xl\:grid-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .xl\:grid-cols-6 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+      .xl\:grid-cols-12 { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+      .xl\:col-span-4 { grid-column: span 4 / span 4; }
+      .xl\:col-span-8 { grid-column: span 8 / span 8; }
+    }
+
+    /* Промышленные скроллбары */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #141619; }
+    ::-webkit-scrollbar-thumb { background: #2A2F37; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: #FACC15; }
+
+    /* Анимация движения теплоносителя по трубам */
+    @keyframes flowForward {
+      to { stroke-dashoffset: -36; }
+    }
+    @keyframes pumpSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .pipe-flow-supply {
+      stroke-dasharray: 10 8;
+      animation: flowForward var(--flow-speed, 1.2s) linear infinite;
+    }
+    .pipe-flow-return {
+      stroke-dasharray: 10 8;
+      animation: flowForward var(--flow-speed, 1.2s) linear infinite;
+    }
+    .pump-rotor {
+      transform-origin: center;
+      transform-box: fill-box;
+      animation: pumpSpin var(--pump-speed, 2s) linear infinite;
+    }
+
+    /* Ползунки диапазона */
+    input[type="range"] {
+      -webkit-appearance: none;
+      background: #2A2F37;
+      height: 6px;
+      border-radius: 4px;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #FACC15;
+      cursor: pointer;
+      border: 2px solid #141619;
+      box-shadow: 0 0 8px rgba(250, 204, 21, 0.4);
+    }
+
+    /* Стили для печати протокола */
+    @media print {
+      body { background: #ffffff !important; color: #111827 !important; }
+      .no-print { display: none !important; }
+      .print-card {
+        background: #ffffff !important;
+        border: 1px solid #d1d5db !important;
+        color: #111827 !important;
+        box-shadow: none !important;
+      }
+      .print-text-dark { color: #111827 !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- ВЕРХНЯЯ ПАНЕЛЬ УПРАВЛЕНИЯ (ПРОЛИСТЫВАЕТСЯ ВМЕСТЕ СО СТРАНИЦЕЙ НА СМАРТФОНЕ) -->
+  <header class="bg-graphite-950 border-b border-graphite-700 z-40 no-print">
+    <div class="max-w-[1600px] mx-auto px-4 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+      <!-- Логотип и идентификатор проекта -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-lg bg-volt-500 text-graphite-950 flex items-center justify-center font-extrabold text-lg shrink-0">
+          4К
+        </div>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="font-bold text-base sm:text-lg tracking-tight text-white">ГИДРО-ТЕРМО КОНТРОЛЬ • КОЛЛЕКТОР 4 КОНТУРА</h1>
+            <span class="px-2 py-0.5 text-[11px] font-mono font-semibold bg-volt-500/15 text-volt-400 border border-volt-500/40 rounded">
+              ППР d25×4.2 (d_вн 16.6 мм)
+            </span>
+          </div>
+          <p class="text-xs text-slate-400">
+            Двухтрубная тупиковая тройниковая система • Анимация потоков, расчёт мощности, балансировка и ПНР
+          </p>
+        </div>
+      </div>
+
+      <!-- Глобальные параметры режима работы -->
+      <div class="flex flex-wrap items-center gap-2 sm:gap-3 bg-graphite-850 p-2 rounded-xl border border-graphite-700">
+        <!-- Температура подачи -->
+        <div class="flex items-center gap-2 px-2">
+          <span class="text-xs text-slate-400 whitespace-nowrap">T<sub>под</sub>:</span>
+          <input id="ctrl-tsupply" type="range" min="40" max="80" step="1" value="52" class="w-20">
+          <span id="val-tsupply" class="font-mono text-sm font-bold text-volt-400 w-12 text-right">52 °C</span>
+        </div>
+
+        <!-- Перепад температур ΔT -->
+        <div class="flex items-center gap-2 px-2">
+          <span class="text-xs text-slate-400 whitespace-nowrap">ΔT<sub>конт</sub>:</span>
+          <input id="ctrl-deltat" type="range" min="5" max="20" step="1" value="10" class="w-16">
+          <span id="val-deltat" class="font-mono text-sm font-bold text-cyan-400 w-12 text-right">10 °C</span>
+        </div>
+
+        <!-- Переключатель режима расчёта мощности -->
+        <div class="flex bg-graphite-950 p-0.5 rounded-lg border border-graphite-700">
+          <button id="btn-mode-actual" onclick="setPowerMode('actual')" class="px-2.5 py-1 text-xs font-semibold rounded-md bg-volt-500 text-graphite-950">
+            Факт (52 °C)
+          </button>
+          <button id="btn-mode-nominal" onclick="setPowerMode('nominal')" class="px-2.5 py-1 text-xs font-semibold rounded-md text-slate-300">
+            Паспорт (ΔT=70)
+          </button>
+        </div>
+
+        <!-- Кнопка анимации -->
+        <button id="btn-toggle-anim" onclick="toggleAnimation()" class="px-2.5 py-1.5 text-xs font-mono font-semibold rounded-lg bg-graphite-800 border border-graphite-600 text-emerald-400 flex items-center gap-1.5" title="Пауза / Запуск анимации потока">
+          <span id="anim-dot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+          <span id="anim-label">ПОТОК ВКЛ</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- НАВИГАЦИОННЫЕ ВКЛАДКИ -->
+    <div class="max-w-[1600px] mx-auto px-4 flex overflow-x-auto gap-1 border-t border-graphite-800">
+      <button onclick="switchTab('scheme')" id="tab-scheme" class="nav-tab px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-volt-500 text-volt-400 whitespace-nowrap flex items-center gap-2">
+        <span>01. ИНТЕРАКТИВНАЯ СХЕМА (SVG)</span>
+      </button>
+      <button onclick="switchTab('calc')" id="tab-calc" class="nav-tab px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-400 whitespace-nowrap flex items-center gap-2">
+        <span>02. ТЕПЛОВОЙ И ГИДРОРАСЧЁТ</span>
+      </button>
+      <button onclick="switchTab('balance')" id="tab-balance" class="nav-tab px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-400 whitespace-nowrap flex items-center gap-2">
+        <span>03. БАЛАНСИРОВКА БАТАРЕЙ</span>
+      </button>
+      <button onclick="switchTab('commissioning')" id="tab-commissioning" class="nav-tab px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-400 whitespace-nowrap flex items-center gap-2">
+        <span>04. ВВОД В ЭКСПЛУАТАЦИЮ (ПНР)</span>
+      </button>
+      <button onclick="switchTab('ballvalve')" id="tab-ballvalve" class="nav-tab px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-400 whitespace-nowrap flex items-center gap-2">
+        <span>05. БАЛАНСИРОВКА ШАРОВЫМИ КРАНАМИ</span>
+      </button>
+      <button onclick="switchTab('manual')" id="tab-manual" class="nav-tab px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-400 whitespace-nowrap flex items-center gap-2">
+        <span>06. РУЧНОЙ ВВОД РАДИАТОРОВ</span>
+      </button>
+      <button onclick="switchTab('snip')" id="tab-snip" class="nav-tab px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-400 whitespace-nowrap flex items-center gap-2">
+        <span>07. НОРМЫ СНиП И РАСЧЁТ T ПОДАЧИ</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- СВОДНАЯ ПАНЕЛЬ БЫСТРЫХ МЕТРИК (KPI BAR) -->
+  <section class="max-w-[1600px] w-full mx-auto px-4 pt-4 no-print">
+    <div class="grid grid-cols-2 lg:grid-cols-5 gap-3" id="kpi-cards">
+      <!-- Заполняется динамически через JS -->
+    </div>
+  </section>
+
+  <!-- ОСНОВНОЙ КОНТЕНТ ПРИЛОЖЕНИЯ -->
+  <main class="max-w-[1600px] w-full mx-auto px-4 py-4 flex-1">
+
+    <!-- ===================================================================== -->
+    <!-- РАЗДЕЛ 1: ИНТЕРАКТИВНАЯ СХЕМА СИСТЕМЫ                                 -->
+    <!-- ===================================================================== -->
+    <div id="view-scheme" class="space-y-4">
+      <div class="bg-graphite-850 border border-graphite-700 rounded-xl p-3 flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="setSchemeSubView('overview')" id="subbtn-overview" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-volt-500 text-graphite-950">
+            Общая схема коллектора и 4 контуров
+          </button>
+          <button onclick="setSchemeSubView('branch')" id="subbtn-branch" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-graphite-800 text-slate-300 border border-graphite-600">
+            Детальная тройниковая ветка контура с балансировкой
+          </button>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-xs text-slate-400">Выбранный контур:</span>
+          <div class="flex flex-wrap gap-1.5" id="scheme-circuit-selector"></div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 xl:grid-cols-12 gap-4">
+        <div class="xl:col-span-8 bg-graphite-900 border border-graphite-700 rounded-xl overflow-hidden flex flex-col">
+          <div class="px-4 py-2.5 bg-graphite-850 border-b border-graphite-700 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-volt-500"></span>
+              <span id="svg-header-title" class="text-xs sm:text-sm font-bold tracking-wide uppercase text-slate-200">
+                ГИДРАВЛИЧЕСКАЯ СХЕМА: КОЛЛЕКТОР 4 КОНТУРА (2 ВВЕРХ / 2 ВНИЗ)
+              </span>
+            </div>
+            <div class="flex items-center gap-4 text-[11px] font-mono">
+              <span class="flex items-center gap-1.5"><span class="w-3 h-1 bg-rose-500 inline-block rounded"></span> Подача (<span id="legend-tsup">52</span>°C)</span>
+              <span class="flex items-center gap-1.5"><span class="w-3 h-1 bg-sky-400 inline-block rounded"></span> Обратка (<span id="legend-tret">42</span>°C)</span>
+              <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full border border-volt-400 inline-block"></span> Насос / Клапан</span>
+            </div>
+          </div>
+
+          <div id="svg-container" class="w-full overflow-x-auto bg-graphite-950 relative flex items-center justify-center min-h-[540px]"></div>
+
+          <div class="px-4 py-2 bg-graphite-850 border-t border-graphite-700 text-[11px] text-slate-400 flex flex-wrap justify-between gap-2">
+            <span>Нажмите на любой контур или радиатор на схеме для просмотра гидравлических параметров и настройки клапана.</span>
+            <span class="font-mono text-volt-400">Материал магистралей: PP-R/GF/PP-R 25×4.2 мм</span>
+          </div>
+        </div>
+
+        <div class="xl:col-span-4 space-y-4">
+          <div id="inspector-panel" class="bg-graphite-850 border border-graphite-700 rounded-xl p-4"></div>
+          <div id="hydraulic-alert-box" class="bg-graphite-850 border border-amber-500/40 rounded-xl p-4"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- РАЗДЕЛ 2: ТЕПЛОВОЙ И ГИДРАВЛИЧЕСКИЙ КАЛЬКУЛЯТОР                       -->
+    <!-- ===================================================================== -->
+    <div id="view-calc" class="hidden space-y-4">
+      <div class="bg-graphite-850 border border-graphite-700 rounded-xl p-4 grid grid-cols-1 lg:grid-cols-3 gap-4 items-center">
+        <div class="lg:col-span-2 space-y-1.5">
+          <h2 class="text-base font-bold text-volt-400 flex items-center gap-2">
+            <span>МЕТОДИКА ПЕРЕСЧЁТА ТЕПЛОВОЙ МОЩНОСТИ ПРИ НИЗКОТЕМПЕРАТУРНОМ РЕЖИМЕ (T<sub>под</sub> = <span class="calc-tsup-txt">52</span> °C)</span>
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+            Паспортная мощность секции радиатора (130 Вт, 115 Вт, 110 Вт) указывается производителями для стандартного температурного напора <span class="font-mono text-white">ΔT<sub>ном</sub> = 70 °C</span>. При подаче <span class="font-mono text-volt-400" id="formula-tsup">52 °C</span> и обратке <span class="font-mono text-cyan-400" id="formula-tret">42 °C</span> (при температуре в помещении <span class="font-mono text-white">T<sub>пом</sub> = 20 °C</span>) реальная теплоотдача пересчитывается по степенной зависимости EN 442:
+          </p>
+        </div>
+        <div class="bg-graphite-950 border border-graphite-700 rounded-lg p-3 font-mono text-xs space-y-1.5">
+          <div class="text-slate-400">Формула расчёта:</div>
+          <div class="text-volt-400 font-bold text-sm">Q<sub>факт</sub> = Q<sub>пасп</sub> × (ΔT<sub>ср</sub> / 70)<sup>1.3</sup></div>
+          <div class="text-slate-300" id="formula-live-values"></div>
+        </div>
+      </div>
+
+      <div class="bg-graphite-850 border border-graphite-700 rounded-xl overflow-hidden">
+        <div class="px-4 py-3 border-b border-graphite-700 flex flex-wrap items-center justify-between gap-2">
+          <h3 class="font-bold text-sm uppercase tracking-wider text-white">Сводная ведомость тепловых и гидравлических нагрузок (ППР d25×4.2 мм)</h3>
+          <div class="flex items-center gap-2 text-xs">
+            <label class="text-slate-400">T<sub>помещения</sub>:</label>
+            <input id="ctrl-troom" type="number" value="20" min="15" max="26" class="w-16 bg-graphite-950 border border-graphite-600 rounded px-2 py-1 font-mono text-white text-center">
+            <span class="text-slate-400">°C</span>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="bg-graphite-950 text-slate-400 font-mono text-[11px] uppercase border-b border-graphite-700">
+                <th class="p-3">Контур / Направление</th>
+                <th class="p-3">Насос</th>
+                <th class="p-3 text-center">Радиаторы × Секц.</th>
+                <th class="p-3 text-right">Q<sub>пасп</sub> (ΔT=70)</th>
+                <th class="p-3 text-right text-volt-400">Q<sub>факт</sub> (<span class="calc-tsup-txt">52</span>°C)</th>
+                <th class="p-3 text-right">Расход G (кг/ч)</th>
+                <th class="p-3 text-right">Расход G (л/м)</th>
+                <th class="p-3 text-right">Скорость v</th>
+                <th class="p-3 text-right">Потери R</th>
+                <th class="p-3 text-center">Режим насоса</th>
+              </tr>
+            </thead>
+            <tbody id="calc-table-body" class="divide-y font-mono"></tbody>
+            <tfoot id="calc-table-foot" class="bg-graphite-950 font-mono font-bold border-t-2 border-graphite-600"></tfoot>
+          </table>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="hydraulic-analysis-cards"></div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- РАЗДЕЛ 3: ПРИНЦИП И СХЕМА БАЛАНСИРОВКИ БАТАРЕЙ                        -->
+    <!-- ===================================================================== -->
+    <div id="view-balance" class="hidden space-y-4">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div class="lg:col-span-7 bg-graphite-850 border border-graphite-700 rounded-xl p-4 space-y-3">
+          <h2 class="text-base font-bold text-volt-400 uppercase tracking-wide">
+            Принцип гидравлической балансировки двухтрубной тупиковой ветки (клапанами)
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+            В тупиковой двухтрубной ветке теплоноситель стремится пройти по пути наименьшего сопротивления — через первые от коллектора радиаторы. Чтобы дальние батареи не остывали, на нижних балансировочных клапанах (на обратке) вводится гидравлическое сопротивление: ближние приборы прижимаются сильнее (<strong class="text-white">0.75–1.5 оборота</strong>), а самый дальний радиатор остаётся <strong class="text-emerald-400">полностью открытым на 100% (4.0 оборота)</strong>.
+          </p>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <div class="bg-graphite-900 border border-graphite-700 rounded-lg p-3">
+              <div class="font-mono text-xs text-volt-400 font-bold mb-1">ШАГ 1. ПОЛНОЕ ОТКРЫТИЕ</div>
+              <p class="text-xs text-slate-300">Откройте все верхние запорные краны на 100% и удалите воздух через краны Маевского на каждом радиаторе.</p>
+            </div>
+            <div class="bg-graphite-900 border border-graphite-700 rounded-lg p-3">
+              <div class="font-mono text-xs text-volt-400 font-bold mb-1">ШАГ 2. ПРЕДНАСТРОЙКА</div>
+              <p class="text-xs text-slate-300">Закройте нижние балансировочные клапаны шестигранником до упора, затем откройте каждый на расчётное число оборотов по таблице ниже.</p>
+            </div>
+            <div class="bg-graphite-900 border border-graphite-700 rounded-lg p-3">
+              <div class="font-mono text-xs text-volt-400 font-bold mb-1">ШАГ 3. ПИРОМЕТРИЯ</div>
+              <p class="text-xs text-slate-300">Через 40 минут прогрева измерьте пирометром обратку каждого радиатора. Целевая температура: <span class="font-mono text-cyan-400" id="bal-target-ret">42.0 °C</span> (±1 °C).</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 bg-graphite-850 border border-graphite-700 rounded-xl p-4 flex flex-col justify-between">
+          <div>
+            <h3 class="text-sm font-bold text-white mb-1">График открытия клапанов от насоса к тупику</h3>
+            <p class="text-xs text-slate-400 mb-3">Чем ближе радиатор к коллектору, тем сильнее прижат клапан</p>
+          </div>
+          <div id="balance-mini-chart" class="h-36 flex items-end gap-1.5 pt-4 pb-1 px-2 bg-graphite-950 rounded-lg border border-graphite-700"></div>
+        </div>
+      </div>
+
+      <div class="bg-graphite-850 border border-graphite-700 rounded-xl overflow-hidden">
+        <div class="px-4 py-3 bg-graphite-900 border-b border-graphite-700 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h3 class="font-bold text-sm text-white uppercase">Карта преднастройки балансировочных клапанов</h3>
+            <p class="text-xs text-slate-400">Выберите контур для просмотра настройки каждого радиатора (полный ход клапана = 4.0 оборота)</p>
+          </div>
+          <div class="flex flex-wrap gap-1.5" id="balance-circuit-tabs"></div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="bg-graphite-950 text-slate-400 font-mono text-[11px] uppercase border-b border-graphite-700">
+                <th class="p-3">№ Рад.</th>
+                <th class="p-3">Позиция в ветке</th>
+                <th class="p-3 text-center">Секций</th>
+                <th class="p-3 text-right">Мощность Q<sub>факт</sub></th>
+                <th class="p-3 text-right">Расход G (л/мин)</th>
+                <th class="p-3 text-right">Избыт. напор ΔP</th>
+                <th class="p-3 text-center text-volt-400">Открытие клапана (об.)</th>
+                <th class="p-3">Шкала открытия</th>
+                <th class="p-3 text-right text-cyan-400">Целевая T<sub>обр</sub></th>
+              </tr>
+            </thead>
+            <tbody id="balance-table-body" class="divide-y font-mono"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- РАЗДЕЛ 4: ВВОД В ЭКСПЛУАТАЦИЮ (ПНР)                                   -->
+    <!-- ===================================================================== -->
+    <div id="view-commissioning" class="hidden space-y-4">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div class="lg:col-span-5 bg-graphite-850 border border-graphite-700 rounded-xl p-4 space-y-4 print-card">
+          <div class="flex items-center justify-between border-b border-graphite-700 pb-2">
+            <h2 class="text-sm sm:text-base font-bold text-volt-400 uppercase print-text-dark">
+              Параметры заполнения и опрессовки
+            </h2>
+            <span class="font-mono text-xs text-slate-400">ППР 25×4.2 (0.216 л/м)</span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3 text-xs">
+            <div class="bg-graphite-900 border border-graphite-700 rounded-lg p-2.5">
+              <label class="text-slate-400 block mb-1">Длина труб (подача+обр.), м</label>
+              <input id="pnr-pipe-len" type="number" value="288" min="50" max="1000" step="2"
+                class="w-full bg-graphite-950 border border-graphite-600 rounded px-2 py-1.5 font-mono text-white font-bold">
+            </div>
+            <div class="bg-graphite-900 border border-graphite-700 rounded-lg p-2.5">
+              <label class="text-slate-400 block mb-1">Объём 1 секции рад., л</label>
+              <input id="pnr-sec-vol" type="number" value="0.28" min="0.15" max="1.2" step="0.02"
+                class="w-full bg-graphite-950 border border-graphite-600 rounded px-2 py-1.5 font-mono text-white font-bold">
+            </div>
+            <div class="bg-graphite-900 border border-graphite-700 rounded-lg p-2.5">
+              <label class="text-slate-400 block mb-1">Котёл + гидрострелка, л</label>
+              <input id="pnr-boiler-vol" type="number" value="35" min="5" max="300" step="5"
+                class="w-full bg-graphite-950 border border-graphite-600 rounded px-2 py-1.5 font-mono text-white font-bold">
+            </div>
+            <div class="bg-graphite-900 border border-graphite-700 rounded-lg p-2.5">
+              <label class="text-slate-400 block mb-1">Высота верхн. точки H<sub>ст</sub>, м</label>
+              <input id="pnr-height" type="number" value="7.5" min="1" max="30" step="0.5"
+                class="w-full bg-graphite-950 border border-graphite-600 rounded px-2 py-1.5 font-mono text-white font-bold">
+            </div>
+            <div class="bg-graphite-900 border border-graphite-700 rounded-lg p-2.5">
+              <label class="text-slate-400 block mb-1">Рабочее давление P<sub>раб</sub>, бар</label>
+              <input id="pnr-pwork" type="number" value="1.5" min="1.0" max="3.0" step="0.1"
+                class="w-full bg-graphite-950 border border-graphite-600 rounded px-2 py-1.5 font-mono text-white font-bold">
+            </div>
+            <div class="bg-graphite-900 border border-graphite-700 rounded-lg p-2.5">
+              <label class="text-slate-400 block mb-1">Тип теплоносителя</label>
+              <select id="pnr-fluid" class="w-full bg-graphite-950 border border-graphite-600 rounded px-2 py-1.5 font-mono text-white">
+                <option value="water">Вода (k = 1.0)</option>
+                <option value="glycol">Пропиленгликоль 30% (k = 1.15)</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="pnr-results-box" class="bg-graphite-950 border border-graphite-700 rounded-xl p-3.5 space-y-2 font-mono text-xs"></div>
+
+          <div class="flex flex-wrap gap-2 no-print">
+            <button onclick="copyCommissioningReport()" class="flex-1 bg-graphite-800 border border-graphite-600 text-white font-semibold py-2 px-3 rounded-lg text-xs">
+              Скопировать сводку ПНР
+            </button>
+            <button onclick="window.print()" class="bg-volt-500 text-graphite-950 font-bold py-2 px-4 rounded-lg text-xs">
+              Печать протокола
+            </button>
+          </div>
+        </div>
+
+        <div class="lg:col-span-7 bg-graphite-850 border border-graphite-700 rounded-xl p-4 space-y-3 print-card">
+          <div class="flex items-center justify-between border-b border-graphite-700 pb-2">
+            <div>
+              <h2 class="text-sm sm:text-base font-bold text-white uppercase print-text-dark">
+                Регламент пусконаладочных работ (Чек-лист ПНР)
+              </h2>
+              <p class="text-xs text-slate-400">Отмечайте выполненные операции при запуске системы</p>
+            </div>
+            <div class="text-right font-mono">
+              <span id="checklist-progress-txt" class="text-sm font-bold text-volt-400">0 / 10</span>
+              <span class="block text-[10px] text-slate-400">ВЫПОЛНЕНО</span>
+            </div>
+          </div>
+
+          <div class="w-full bg-graphite-950 h-2 rounded-full overflow-hidden no-print">
+            <div id="checklist-progress-bar" class="bg-volt-500 h-full" style="width: 20%"></div>
+          </div>
+
+          <div id="checklist-container" class="space-y-2 max-h-[540px] overflow-y-auto pr-1"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- РАЗДЕЛ 5: БАЛАНСИРОВКА ШАРОВЫМИ КРАНАМИ                              -->
+    <!-- ===================================================================== -->
+    <div id="view-ballvalve" class="hidden space-y-4">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div class="lg:col-span-8 bg-graphite-850 border border-graphite-700 rounded-xl p-4 space-y-3">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <h2 class="text-base font-bold text-volt-400 uppercase tracking-wide">
+              Грубая гидравлическая балансировка шаровыми кранами (при отсутствии балансировочных вентилей)
+            </h2>
+            <span class="px-2.5 py-1 rounded bg-graphite-950 border border-graphite-700 font-mono text-xs text-amber-400">
+              Узел: Полнопроходной ШК на обратке радиатора
+            </span>
+          </div>
+
+          <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+            Полнопроходной шаровой кран (ШК) конструктивно является запорной арматурой, но при отсутствии специализированных клапанов допускается его использование для <strong class="text-white">грубой гидравлической увязки тупиковой ветки</strong>. <strong class="text-emerald-400">100% открытия</strong> (ручка вдоль трубы, поворот 0°) — кран полностью открыт; <strong class="text-rose-400">0% открытия</strong> (ручка поперёк трубы, поворот 90°) — кран полностью закрыт. В работе ни один радиатор не перекрывается на 0%: дальний тупиковый прибор остаётся открытым на 100%, а ближние прикрываются до 27–45%.
+          </p>
+
+          <div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
+            <div class="bg-graphite-900 border border-graphite-700 rounded-lg p-3">
+              <div class="font-mono text-xs text-volt-400 font-bold mb-1">1. ИСХОДНОЕ ПОЛОЖЕНИЕ</div>
+              <p class="text-xs text-slate-300">Откройте шаровые краны на подаче и обратке всех радиаторов контура на <strong class="text-emerald-400">100%</strong> (ручка вдоль трубы, поворот 0°). Прогрейте ветку при T<sub>под</sub> = 52 °C в течение 45 мин.</p>
+            </div>
+            <div class="bg-graphite-900 border border-graphite-700 rounded-lg p-3">
+              <div class="font-mono text-xs text-volt-400 font-bold mb-1">2. ОТ БЛИЖНЕГО К ДАЛЬНЕМУ</div>
+              <p class="text-xs text-slate-300">Начинайте прикрывать нижние ШК (на обратке), двигаясь строго <strong class="text-white">от радиатора №1 к последнему</strong>. Дальний тупиковый радиатор остаётся <strong class="text-emerald-400">открытым на 100%</strong> (поворот ручки 0°).</p>
+            </div>
+            <div class="bg-graphite-900 border border-graphite-700 rounded-lg p-3">
+              <div class="font-mono text-xs text-volt-400 font-bold mb-1">3. ВЫДЕРЖКА И ЗАМЕР</div>
+              <p class="text-xs text-slate-300">После поворота ручки ждите <strong class="text-white">12–15 минут</strong> до стабилизации температуры. Пирометром измерьте обратку каждого прибора: цель <span class="font-mono text-cyan-400 bv-target-ret">42.0 °C</span>.</p>
+            </div>
+            <div class="bg-graphite-900 border border-graphite-700 rounded-lg p-3">
+              <div class="font-mono text-xs text-volt-400 font-bold mb-1">4. ПОВТОРНЫЙ ПРОХОД</div>
+              <p class="text-xs text-slate-300">После прикрытия первых батарей давление в хвосте ветки вырастет — выполните <strong class="text-white">второй корректирующий проход</strong> с шагом 3–5° для точного выравнивания ΔT = 10 °C.</p>
+            </div>
+          </div>
+
+          <div class="bg-amber-500/10 border border-amber-500/40 rounded-lg p-3 space-y-1.5 text-xs text-slate-200">
+            <div class="font-bold text-amber-400 uppercase tracking-wide">Обязательные правила эксплуатации при балансировке шаровыми кранами:</div>
+            <ul class="list-disc pl-4 space-y-1 text-slate-300">
+              <li><strong class="text-white">Регламентный «проворот» раз в 6 месяцев:</strong> Раз в полгода плавно закройте и верните кран в рабочее положение по метке маркером против закисания сферы.</li>
+              <li><strong class="text-white">Не превышайте угол поворота 70°:</strong> При повороте ручки на 75–85° возникает кавитационный свист и засорение прохода.</li>
+              <li><strong class="text-white">Маркировка положения:</strong> Нанесите несмываемым маркером риску на корпусе крана и рукоятке.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="lg:col-span-4 bg-graphite-850 border border-graphite-700 rounded-xl p-4 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between border-b border-graphite-700 pb-2 mb-3">
+              <h3 class="text-sm font-bold text-white uppercase">Визуализатор угла поворота ШК</h3>
+              <span id="bv-gauge-badge" class="px-2 py-0.5 rounded bg-volt-500/20 border border-volt-500/50 font-mono text-xs font-bold text-volt-400">
+                Радиатор №1
+              </span>
+            </div>
+            <p class="text-xs text-slate-400 mb-2">
+              Нажмите на любую строку в таблице ниже или используйте кнопки выбора радиатора:
+            </p>
+          </div>
+
+          <div id="bv-valve-svg-box" class="w-full bg-graphite-950 border border-graphite-700 rounded-xl p-2 flex items-center justify-center"></div>
+
+          <div class="mt-3 flex items-center justify-between gap-2 bg-graphite-900 p-2 rounded-lg border border-graphite-700">
+            <button onclick="stepBallValveRad(-1)" class="px-3 py-1.5 rounded bg-graphite-800 text-xs font-mono font-bold text-white border border-graphite-600">
+              ◀ Пред. рад.
+            </button>
+            <div id="bv-gauge-summary" class="text-center font-mono text-xs"></div>
+            <button onclick="stepBallValveRad(1)" class="px-3 py-1.5 rounded bg-graphite-800 text-xs font-mono font-bold text-white border border-graphite-600">
+              След. рад. ▶
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-graphite-850 border border-graphite-700 rounded-xl overflow-hidden">
+        <div class="px-4 py-3 bg-graphite-900 border-b border-graphite-700 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h3 class="font-bold text-sm text-white uppercase">Карта углов поворота шаровых кранов по контуру</h3>
+            <p class="text-xs text-slate-400">100% открыто = ручка вдоль трубы (поворот 0°) • 0% закрыто = ручка поперёк трубы (поворот 90°)</p>
+          </div>
+          <div class="flex flex-wrap gap-1.5" id="bv-circuit-tabs"></div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="bg-graphite-950 text-slate-400 font-mono text-[11px] uppercase border-b border-graphite-700">
+                <th class="p-3">№ Рад.</th>
+                <th class="p-3">Зона в ветке</th>
+                <th class="p-3 text-center">Секций</th>
+                <th class="p-3 text-right">Мощность Q<sub>факт</sub></th>
+                <th class="p-3 text-center text-emerald-400">Открытие крана (%)</th>
+                <th class="p-3 text-center text-volt-400">Поворот ручки от оси</th>
+                <th class="p-3 text-center">Время стабилизации</th>
+                <th class="p-3 text-right text-cyan-400">Контроль T<sub>обр</sub></th>
+                <th class="p-3">Положение рукоятки</th>
+              </tr>
+            </thead>
+            <tbody id="bv-table-body" class="divide-y font-mono"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- РАЗДЕЛ 6: РУЧНОЙ ВВОД КОЛИЧЕСТВА РАДИАТОРОВ И СЕКЦИЙ В ВЕТКАХ         -->
+    <!-- ===================================================================== -->
+    <div id="view-manual" class="hidden space-y-4">
+      <div class="bg-graphite-850 border border-graphite-700 rounded-xl p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div class="space-y-1">
+          <h2 class="text-base font-bold text-volt-400 uppercase tracking-wide">
+            Ручной ввод количества радиаторов и секций в ветках
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-300">
+            Изменяйте число радиаторов в любой из 4 веток, настраивайте количество секций для каждого прибора индивидуально и смотрите мгновенный пересчёт схемы, гидравлики и балансировки.
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <button onclick="openUpdatedScheme('overview')" class="px-3.5 py-2 rounded-lg bg-volt-500 text-graphite-950 font-bold text-xs">
+            Открыть общую схему
+          </button>
+          <button onclick="openUpdatedScheme('branch')" class="px-3.5 py-2 rounded-lg bg-cyan-500/20 border border-cyan-500/50 text-cyan-300 font-semibold text-xs">
+            Детальная схема ветки
+          </button>
+          <button onclick="resetCircuitsToDefault()" class="px-3.5 py-2 rounded-lg bg-graphite-800 border border-graphite-600 text-xs font-semibold text-slate-200">
+            Сбросить к исходному
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4" id="manual-circuits-grid"></div>
+
+      <div class="bg-graphite-850 border border-graphite-700 rounded-xl overflow-hidden">
+        <div class="px-4 py-3 bg-graphite-900 border-b border-graphite-700 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h3 class="font-bold text-sm text-white uppercase">Порадиаторная настройка секций выбранной ветки</h3>
+            <p class="text-xs text-slate-400">Можно задать разное количество секций для каждого радиатора по ходу ветки (от насоса к тупику)</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="flex flex-wrap gap-1.5" id="manual-circuit-tabs"></div>
+            <button onclick="addRadiatorToSelected()" class="px-3 py-1.5 rounded-lg bg-volt-500 text-graphite-950 font-bold text-xs flex items-center gap-1">
+              <span>+ Добавить радиатор</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="manual-live-summary" class="px-4 py-2.5 bg-graphite-950 border-b border-graphite-800 flex flex-wrap items-center justify-between gap-2 text-xs font-mono"></div>
+
+        <div class="p-4">
+          <div id="manual-radiators-list" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-3"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- РАЗДЕЛ 7: НОРМЫ СНиП / СП И КАЛЬКУЛЯТОР НЕОБХОДИМОЙ ТЕМПЕРАТУРЫ ПОДАЧИ -->
+    <!-- ===================================================================== -->
+    <div id="view-snip" class="hidden space-y-4">
+      <div class="bg-graphite-850 border border-graphite-700 rounded-xl p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-graphite-700 pb-2.5">
+          <div>
+            <h2 class="text-base font-bold text-volt-400 uppercase tracking-wide">
+              Нормативная база расчёта отопления (СП / СНиП / ГОСТ)
+            </h2>
+            <p class="text-xs text-slate-400">Действующие своды правил РФ, определяющие теплопотери, температуру воздуха +20 °C и параметры теплоносителя</p>
+          </div>
+          <span class="px-2.5 py-1 rounded bg-graphite-950 border border-graphite-700 font-mono text-xs text-emerald-400">
+            Цель: T_вн = 20.0 °C (стабильно)
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3 text-xs">
+          <div class="bg-graphite-900 border border-graphite-700 rounded-lg p-3 space-y-1">
+            <div class="font-mono font-bold text-volt-400">СП 60.13330.2020 (акт. СНиП 41-01-2003)</div>
+            <div class="font-semibold text-white">«Отопление, вентиляция и кондиционирование»</div>
+            <p class="text-slate-400 leading-relaxed">
+              П. 5.1, 6.1: расчёт тепловой мощности системы отопления выполняется на компенсацию трансмиссионных и инфильтрационных теплопотерь. Для систем с полипропиленовыми трубами (ППР) ограничивает максимальную температуру теплоносителя (не выше 75–80 °C, оптимум 50–70 °C).
+            </p>
+          </div>
+          <div class="bg-graphite-900 border border-graphite-700 rounded-lg p-3 space-y-1">
+            <div class="font-mono font-bold text-cyan-400">СП 50.13330.2012 / 2024 (СНиП 23-02-2003)</div>
+            <div class="font-semibold text-white">«Тепловая защита зданий»</div>
+            <p class="text-slate-400 leading-relaxed">
+              Устанавливает нормируемые удельные теплопотери (q<sub>от</sub>, Вт/м² и Вт/м³) в зависимости от класса энергоэффективности (A, B, C, D, E), сопротивления теплопередаче стен R<sub>req</sub> и инфильтрации воздуха.
+            </p>
+          </div>
+          <div class="bg-graphite-900 border border-graphite-700 rounded-lg p-3 space-y-1">
+            <div class="font-mono font-bold text-emerald-400">ГОСТ 30494-2011</div>
+            <div class="font-semibold text-white">«Здания жилые и общественные. Параметры микроклимата»</div>
+            <p class="text-slate-400 leading-relaxed">
+              Табл. 1–2: оптимальная температура воздуха в обслуживаемой зоне в холодный период года составляет <strong class="text-white">20–22 °C</strong> (допустимая 18–24 °C), для санузлов — 18–20 °C.
+            </p>
+          </div>
+          <div class="bg-graphite-900 border border-graphite-700 rounded-lg p-3 space-y-1">
+            <div class="font-mono font-bold text-rose-400">СП 131.13330.2020 (СНиП 23-01-99*)</div>
+            <div class="font-semibold text-white">«Строительная климатология»</div>
+            <p class="text-slate-400 leading-relaxed">
+              Определяет расчётную температуру наружного воздуха самой холодной пятидневки обеспеченностью 0.92 (Москва −26 °C, СПб −24 °C, Казань −31 °C, Краснодар −15 °C).
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div class="lg:col-span-6 bg-graphite-850 border border-graphite-700 rounded-xl p-4 space-y-4">
+          <div class="border-b border-graphite-700 pb-2 flex items-center justify-between">
+            <h3 class="text-sm font-bold text-white uppercase">1. Исходные параметры здания и климата</h3>
+            <span class="font-mono text-xs text-slate-400">По СП 50.13330 и СП 60.13330</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            <div class="bg-graphite-900 border border-graphite-700 rounded-lg p-2.5">
+              <label class="text-slate-400 block mb-1">Отапливаемая площадь S, м²</label>
+              <input id="snip-area" type="number" value="180" min="15" max="5000" step="5"
+                oninput="renderSnipCalculator()"
+                class="w-full bg-graphite-950 border border-graphite-600 rounded px-2.5 py-1.5 font-mono text-white font-bold text-sm">
+            </div>
+
+            <div class="bg-graphite-900 border border-graphite-700 rounded-lg p-2.5">
+              <label class="text-slate-400 block mb-1">Средняя высота потолков H, м</label>
+              <input id="snip-height" type="number" value="3.5" min="2.2" max="15" step="0.1"
+                oninput="renderSnipCalculator()"
+                class="w-full bg-graphite-950 border border-graphite-600 rounded px-2.5 py-1.5 font-mono text-white font-bold text-sm">
+            </div>
+
+            <div class="bg-graphite-900 border border-graphite-700 rounded-lg p-2.5">
+              <label class="text-slate-400 block mb-1">Целевая T в помещении (ГОСТ), °C</label>
+              <input id="snip-tin" type="number" value="20" min="16" max="26" step="0.5"
+                oninput="renderSnipCalculator()"
+                class="w-full bg-graphite-950 border border-graphite-600 rounded px-2.5 py-1.5 font-mono text-volt-400 font-bold text-sm">
+            </div>
+
+            <div class="bg-graphite-900 border border-graphite-700 rounded-lg p-2.5">
+              <label class="text-slate-400 block mb-1">Температура на улице T<sub>нар</sub>, °C</label>
+              <input id="snip-tout" type="number" value="-15" min="-45" max="15" step="1"
+                oninput="renderSnipCalculator()"
+                class="w-full bg-graphite-950 border border-graphite-600 rounded px-2.5 py-1.5 font-mono text-cyan-400 font-bold text-sm">
+            </div>
+
+            <div class="bg-graphite-900 border border-graphite-700 rounded-lg p-2.5 sm:col-span-2">
+              <label class="text-slate-400 block mb-1">Класс теплозащиты здания (СП 50.13330)</label>
+              <select id="snip-insulation" onchange="renderSnipCalculator()"
+                class="w-full bg-graphite-950 border border-graphite-600 rounded px-2.5 py-1.5 font-mono text-white text-xs">
+                <option value="22">Класс A / B — Современное утепление (стенка ≥150 мм минваты / газобетон D400 400 мм)</option>
+                <option value="32" selected>Класс C — Нормативная теплозащита по СП 50.13330 (кирпич с утеплением 100 мм)</option>
+                <option value="44">Класс D — Старая кирпичная кладка без доп. утепления / большие окна</option>
+                <option value="58">Класс E — Повышенные теплопотери (холодный пол/чердак, старые витражи)</option>
+              </select>
+            </div>
+
+            <div class="bg-graphite-900 border border-graphite-700 rounded-lg p-2.5">
+              <label class="text-slate-400 block mb-1">Ветровая / угловая надбавка (СП 60)</label>
+              <select id="snip-wind" onchange="renderSnipCalculator()"
+                class="w-full bg-graphite-950 border border-graphite-600 rounded px-2.5 py-1.5 font-mono text-white text-xs">
+                <option value="1.05">Защищённое от ветра (+5%)</option>
+                <option value="1.13" selected>Стандартная инфильтрация (+13%)</option>
+                <option value="1.22">Открытая местность / витражи (+22%)</option>
+              </select>
+            </div>
+
+            <div class="bg-graphite-900 border border-graphite-700 rounded-lg p-2.5">
+              <label class="text-slate-400 block mb-1">Расчётный перепад ΔT (подача−обр.), °C</label>
+              <input id="snip-deltat" type="number" value="10" min="5" max="20" step="1"
+                oninput="renderSnipCalculator()"
+                class="w-full bg-graphite-950 border border-graphite-600 rounded px-2.5 py-1.5 font-mono text-white font-bold text-sm">
+            </div>
+          </div>
+
+          <div class="bg-graphite-950 border border-graphite-700 rounded-lg p-2.5 space-y-1.5">
+            <div class="text-[11px] font-mono text-slate-400">Быстрый выбор уличной температуры (СП 131.13330):</div>
+            <div class="flex flex-wrap gap-1.5 text-xs font-mono">
+              <button onclick="setSnipOutdoorTemp(0)" class="px-2 py-1 rounded bg-graphite-850 border border-graphite-700 text-slate-200">Межсезонье (0°C)</button>
+              <button onclick="setSnipOutdoorTemp(-10)" class="px-2 py-1 rounded bg-graphite-850 border border-graphite-700 text-slate-200">Зима ср. (−10°C)</button>
+              <button onclick="setSnipOutdoorTemp(-20)" class="px-2 py-1 rounded bg-graphite-850 border border-graphite-700 text-slate-200">Мороз (−20°C)</button>
+              <button onclick="setSnipOutdoorTemp(-26)" class="px-2 py-1 rounded bg-graphite-850 border border-graphite-700 text-cyan-400">Пятидневка МСК (−26°C)</button>
+              <button onclick="setSnipOutdoorTemp(-32)" class="px-2 py-1 rounded bg-graphite-850 border border-graphite-700 text-rose-400">Сильный мороз (−32°C)</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-6 bg-graphite-850 border border-graphite-700 rounded-xl p-4 flex flex-col justify-between space-y-4">
+          <div class="space-y-3">
+            <div class="border-b border-graphite-700 pb-2 flex items-center justify-between">
+              <h3 class="text-sm font-bold text-volt-400 uppercase">2. Результат расчёта требуемой температуры подачи</h3>
+              <span class="font-mono text-xs text-slate-400">По установленным радиаторам</span>
+            </div>
+            <div id="snip-results-container" class="space-y-3"></div>
+          </div>
+
+          <div class="bg-graphite-950 border border-graphite-700 rounded-xl p-3 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-white uppercase">Температурный график котла для ваших 4 контуров (при T<sub>вн</sub> = <span id="snip-chart-tin">20</span> °C)</span>
+              <span class="font-mono text-[11px] text-slate-400">ППР лимит ≤ 75 °C</span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-center font-mono text-xs border-collapse">
+                <thead>
+                  <tr class="text-slate-400 border-b border-graphite-800 text-[11px]">
+                    <th class="py-1.5 text-left">T<sub>улицы</sub></th>
+                    <th class="py-1.5">+5 °C</th>
+                    <th class="py-1.5">0 °C</th>
+                    <th class="py-1.5">−5 °C</th>
+                    <th class="py-1.5">−10 °C</th>
+                    <th class="py-1.5">−15 °C</th>
+                    <th class="py-1.5">−20 °C</th>
+                    <th class="py-1.5">−26 °C</th>
+                  </tr>
+                </thead>
+                <tbody id="snip-schedule-body" class="divide-y"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- ВСПЛЫВАЮЩЕЕ УВЕДОМЛЕНИЕ (ВМЕСТО ALERT) -->
+  <div id="toast-box" class="fixed bottom-4 right-4 z-50 hidden bg-graphite-950 border border-volt-500 text-white px-4 py-3 rounded-xl text-xs font-mono flex items-center gap-2.5">
+    <span class="w-2.5 h-2.5 rounded-full bg-volt-500"></span>
+    <span id="toast-msg">Сообщение</span>
+  </div>
+
+  <script>
+    // =========================================================================
+    // ИСХОДНЫЕ ДАННЫЕ СИСТЕМЫ ОТОПЛЕНИЯ (4 КОНТУРА, ППР d25x4.2)
+    // =========================================================================
+    const PIPE_SPEC = {
+      name: 'PP-R/GF/PP-R (арм. стекловолокном)',
+      outerD: 25.0,
+      wallS: 4.2,
+      innerD: 16.6,
+      roughness: 0.007
+    };
+
+    const INITIAL_CIRCUITS_TEMPLATE = [
+      {
+        id: 'altar',
+        number: 1,
+        name: 'Алтарь',
+        direction: 'up',
+        directionLabel: 'Вверх (подача + обратка)',
+        pump: '25/80',
+        pumpMaxHead: 8.0,
+        pumpMaxFlow: 8.0,
+        recommendedSpeed: 'II скорость (средняя)',
+        radiatorsCount: 12,
+        sectionsPerRad: 12,
+        wattsPerSectionNominal: 130,
+        estimatedBranchLengthM: 48,
+        colorAccent: '#FACC15'
+      },
+      {
+        id: 'riznitsa',
+        number: 2,
+        name: 'Ризница',
+        direction: 'up',
+        directionLabel: 'Вверх (подача + обратка)',
+        pump: '25/60',
+        pumpMaxHead: 6.0,
+        pumpMaxFlow: 3.5,
+        recommendedSpeed: 'II скорость (средняя)',
+        radiatorsCount: 7,
+        sectionsPerRad: 12,
+        wattsPerSectionNominal: 130,
+        estimatedBranchLengthM: 28,
+        colorAccent: '#38BDF8'
+      },
+      {
+        id: 'toilets',
+        number: 3,
+        name: 'Туалеты',
+        direction: 'down',
+        directionLabel: 'Вниз (подача + обратка)',
+        pump: '25/60',
+        pumpMaxHead: 6.0,
+        pumpMaxFlow: 3.5,
+        recommendedSpeed: 'I скорость (минимальная)',
+        radiatorsCount: 9,
+        sectionsPerRad: 8,
+        wattsPerSectionNominal: 110,
+        estimatedBranchLengthM: 32,
+        colorAccent: '#34D399'
+      },
+      {
+        id: 'floor2',
+        number: 4,
+        name: '2 этаж',
+        direction: 'down',
+        directionLabel: 'Вниз (подача + обратка)',
+        pump: '25/60',
+        pumpMaxHead: 6.0,
+        pumpMaxFlow: 3.5,
+        recommendedSpeed: 'I или II скорость',
+        radiatorsCount: 8,
+        sectionsPerRad: 8,
+        wattsPerSectionNominal: 115,
+        estimatedBranchLengthM: 34,
+        colorAccent: '#F472B6'
+      }
+    ];
+
+    function buildDefaultCircuits() {
+      return INITIAL_CIRCUITS_TEMPLATE.map(c => ({
+        ...c,
+        radiators: Array.from({ length: c.radiatorsCount }, () => ({
+          sections: c.sectionsPerRad
+        }))
+      }));
+    }
+
+    let CIRCUITS_DATA = buildDefaultCircuits();
+
+    const CHECKLIST_ITEMS = [
+      { id: 'c1', stage: 'Монтаж', title: 'Проверка пайки тройников ППР 25×4.2 на отсутствие заужений', desc: 'Контроль времени нагрева паяльника (7 сек для d25) и отсутствие наплывов внутри проходного сечения 16.6 мм.' },
+      { id: 'c2', stage: 'Монтаж', title: 'Установка сетчатых фильтров-грязевиков перед каждым насосом', desc: 'Фильтры установлены горизонтально крышкой вниз перед всасывающими патрубками насосов 25/80 и 25/60.' },
+      { id: 'c3', stage: 'Воздух', title: 'Монтаж автоматических воздухоотводчиков и кранов Маевского', desc: 'АВО установлены в верхних точках подающего и обратного коллекторов; краны Маевского — на каждом радиаторе.' },
+      { id: 'c4', stage: 'РБ', title: 'Настройка давления воздуха в пустом расширительном баке', desc: 'Проверка автомобильным манометром на золотнике бака при нулевом давлении воды в системе.' },
+      { id: 'c5', stage: 'Опрессовка', title: 'Гидравлическое испытание (холодная опрессовка) системы', desc: 'Подъём давления опрессовщиком, выдержка 30 минут: падение давления не более 0.2 бар, течи отсутствуют.' },
+      { id: 'c6', stage: 'Промывка', title: 'Заполнение системы подготовленным теплоносителем и развоздушивание', desc: 'Медленное заполнение снизу через обратный коллектор при закрытых насосах; стравливание воздуха из радиаторов.' },
+      { id: 'c7', stage: 'Насосы', title: 'Развоздушивание роторов циркуляционных насосов', desc: 'Откручивание центральной пробки на корпусе 25/80 и 25/60 до появления воды без пузырьков воздуха перед первым пуском.' },
+      { id: 'c8', stage: 'Балансировка', title: 'Предварительная настройка балансировочных клапанов по веткам', desc: 'Выставление оборотов клапанов от закрытого положения (особенно в ветке «Алтарь»).' },
+      { id: 'c9', stage: 'Прогрев', title: 'Вывод котла на расчётный режим T_под = 52 °C и очистка грязевиков', desc: 'После 2 часов циркуляции перекрыть краны и промыть сетки фильтров от монтажного шлама.' },
+      { id: 'c10', stage: 'Контроль', title: 'Пирометрический контроль перепада ΔT и переключение скоростей насосов', desc: 'Насос 25/80 («Алтарь») переведён на II скорость, 25/60 («Ризница») на II, «Туалеты» и «2 этаж» на I–II скорость.' }
+    ];
+
+    // =========================================================================
+    // СОСТОЯНИЕ ПРИЛОЖЕНИЯ
+    // =========================================================================
+    const state = {
+      activeTab: 'scheme',
+      schemeSubView: 'overview',
+      selectedCircuitId: 'altar',
+      selectedRadiatorIdx: 0,
+      tSupply: 52,
+      deltaT: 10,
+      tRoom: 20,
+      powerMode: 'actual',
+      animating: true,
+      checklist: {
+        c1: true, c2: true, c3: false, c4: false, c5: false,
+        c6: false, c7: false, c8: false, c9: false, c10: false
+      }
+    };
+
+    // =========================================================================
+    // ИНЖЕНЕРНЫЕ РАСЧЁТЫ (ТЕПЛОТЕХНИКА И ГИДРАВЛИКА)
+    // =========================================================================
+    function calculateSystem() {
+      const tSupply = state.tSupply;
+      const deltaT = state.deltaT;
+      const tReturn = tSupply - deltaT;
+      const tRoom = state.tRoom;
+
+      const tAvg = (tSupply + tReturn) / 2;
+      const deltaTAvg = Math.max(1, tAvg - tRoom);
+      const conversionFactor = Math.pow(deltaTAvg / 70.0, 1.3);
+
+      const rho = 988.0;
+      const cp = 4.187;
+      const nu = 0.553e-6;
+
+      const dInnerM = PIPE_SPEC.innerD / 1000.0;
+      const areaM2 = Math.PI * Math.pow(dInnerM / 2, 2);
+
+      const circuitsCalc = CIRCUITS_DATA.map(c => {
+        const radList = Array.isArray(c.radiators) && c.radiators.length > 0
+          ? c.radiators
+          : Array.from({ length: Math.max(1, c.radiatorsCount) }, () => ({ sections: c.sectionsPerRad }));
+
+        const actualRadCount = radList.length;
+        const totalSections = radList.reduce((acc, r) => acc + (parseInt(r.sections, 10) || 1), 0);
+        const avgSections = +(totalSections / actualRadCount).toFixed(1);
+        const qNominalW = totalSections * c.wattsPerSectionNominal;
+        const qActualW = qNominalW * conversionFactor;
+
+        const qActiveW = state.powerMode === 'actual' ? qActualW : qNominalW;
+        const qActiveKW = qActiveW / 1000.0;
+
+        const flowKgSec = qActiveKW / (cp * deltaT);
+        const flowKgHour = flowKgSec * 3600.0;
+        const flowM3Hour = flowKgHour / rho;
+        const flowLMin = (flowM3Hour * 1000.0) / 60.0;
+
+        const flowM3Sec = flowM3Hour / 3600.0;
+        const velocity = flowM3Sec / areaM2;
+
+        const reynolds = (velocity * dInnerM) / nu;
+        const relRoughness = (PIPE_SPEC.roughness / 1000.0) / dInnerM;
+        const lambda = 0.11 * Math.pow(relRoughness + 68.0 / Math.max(2300, reynolds), 0.25);
+
+        const pressureLossPaM = (lambda / dInnerM) * (rho * Math.pow(velocity, 2) / 2.0);
+        const branchLen = Math.max(12, actualRadCount * 4);
+        const totalBranchLossPa = pressureLossPaM * (branchLen * 2) * 1.35;
+        const totalBranchLossM = totalBranchLossPa / (rho * 9.81);
+
+        const radiators = [];
+        for (let i = 0; i < actualRadCount; i++) {
+          const radNum = i + 1;
+          const secInThisRad = parseInt(radList[i].sections, 10) || 1;
+          const radNomW = secInThisRad * c.wattsPerSectionNominal;
+          const radActW = radNomW * conversionFactor;
+          const radActiveW = state.powerMode === 'actual' ? radActW : radNomW;
+          const radFlowLMin = ((radActiveW / 1000.0) / (cp * deltaT) * 3600.0 / rho * 1000.0) / 60.0;
+
+          const posRatio = actualRadCount > 1 ? i / (actualRadCount - 1) : 1;
+          const excessHeadKpa = +((1 - posRatio) * (totalBranchLossPa / 1000.0) * 0.78).toFixed(2);
+
+          const minTurns = actualRadCount >= 10 ? 0.75 : 1.1;
+          const turns = +(minTurns + Math.pow(posRatio, 1.15) * (4.0 - minTurns)).toFixed(2);
+          const openPercent = Math.max(19, Math.min(100, Math.round((turns / 4.0) * 100)));
+
+          const maxTurnAngle = actualRadCount >= 10 ? 66 : 56;
+          const bvTurnAngle = Math.round((1 - Math.pow(posRatio, 1.1)) * maxTurnAngle);
+          const bvOpenPercent = Math.max(25, Math.min(100, Math.round(((90 - bvTurnAngle) / 90) * 100)));
+
+          radiators.push({
+            index: i,
+            number: radNum,
+            sections: secInThisRad,
+            qNominalW: radNomW,
+            qActualW: radActW,
+            qActiveW: radActiveW,
+            flowLMin: radFlowLMin,
+            excessHeadKpa,
+            valveTurns: turns,
+            openPercent,
+            bvAngle: bvTurnAngle,
+            bvFreeAreaPct: bvOpenPercent,
+            targetReturnTemp: +tReturn.toFixed(1)
+          });
+        }
+
+        return {
+          ...c,
+          radiatorsCount: actualRadCount,
+          sectionsPerRad: avgSections,
+          totalSections,
+          qNominalW,
+          qActualW,
+          qActiveW,
+          qActiveKW,
+          flowKgHour,
+          flowM3Hour,
+          flowLMin,
+          velocity,
+          pressureLossPaM,
+          totalBranchLossPa,
+          totalBranchLossM,
+          radiators
+        };
+      });
+
+      const totalNominalW = circuitsCalc.reduce((s, c) => s + c.qNominalW, 0);
+      const totalActualW = circuitsCalc.reduce((s, c) => s + c.qActualW, 0);
+      const totalActiveW = circuitsCalc.reduce((s, c) => s + c.qActiveW, 0);
+      const totalFlowKgHour = circuitsCalc.reduce((s, c) => s + c.flowKgHour, 0);
+      const totalFlowLMin = circuitsCalc.reduce((s, c) => s + c.flowLMin, 0);
+      const totalRadiators = circuitsCalc.reduce((s, c) => s + c.radiatorsCount, 0);
+      const totalSections = circuitsCalc.reduce((s, c) => s + c.totalSections, 0);
+
+      return {
+        tSupply,
+        deltaT,
+        tReturn,
+        tRoom,
+        deltaTAvg,
+        conversionFactor,
+        circuits: circuitsCalc,
+        totals: {
+          nominalKW: totalNominalW / 1000.0,
+          actualKW: totalActualW / 1000.0,
+          activeKW: totalActiveW / 1000.0,
+          flowKgHour: totalFlowKgHour,
+          flowLMin: totalFlowLMin,
+          radiators: totalRadiators,
+          sections: totalSections
+        }
+      };
+    }
+
+    // =========================================================================
+    // УПРАВЛЕНИЕ ВКЛАДКАМИ И ДЕЙСТВИЯМИ ПОЛЬЗОВАТЕЛЯ
+    // =========================================================================
+    function switchTab(tabId) {
+      state.activeTab = tabId;
+      const tabs = ['scheme', 'calc', 'balance', 'commissioning', 'ballvalve', 'manual', 'snip'];
+      tabs.forEach(t => {
+        const viewEl = document.getElementById(`view-${t}`);
+        const tabEl = document.getElementById(`tab-${t}`);
+        if (viewEl) viewEl.classList.toggle('hidden', t !== tabId);
+        if (tabEl) {
+          if (t === tabId) {
+            tabEl.classList.remove('border-transparent', 'text-slate-400');
+            tabEl.classList.add('border-volt-500', 'text-volt-400');
+          } else {
+            tabEl.classList.add('border-transparent', 'text-slate-400');
+            tabEl.classList.remove('border-volt-500', 'text-volt-400');
+          }
+        }
+      });
+      renderAll();
+    }
+
+    function setSchemeSubView(subView) {
+      state.schemeSubView = subView;
+      const btnOver = document.getElementById('subbtn-overview');
+      const btnBr = document.getElementById('subbtn-branch');
+      if (btnOver && btnBr) {
+        if (subView === 'overview') {
+          btnOver.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-volt-500 text-graphite-950';
+          btnBr.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-graphite-800 text-slate-300 border border-graphite-600';
+        } else {
+          btnBr.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-volt-500 text-graphite-950';
+          btnOver.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-graphite-800 text-slate-300 border border-graphite-600';
+        }
+      }
+      renderAll();
+    }
+
+    function selectCircuit(circuitId) {
+      state.selectedCircuitId = circuitId;
+      state.selectedRadiatorIdx = 0;
+      renderAll();
+    }
+
+    function selectRadiator(idx) {
+      state.selectedRadiatorIdx = idx;
+      renderAll();
+    }
+
+    function stepBallValveRad(delta) {
+      const c = CIRCUITS_DATA.find(item => item.id === state.selectedCircuitId) || CIRCUITS_DATA[0];
+      const maxIdx = Math.max(0, c.radiators.length - 1);
+      state.selectedRadiatorIdx = Math.min(maxIdx, Math.max(0, state.selectedRadiatorIdx + delta));
+      renderAll();
+    }
+
+    function setPowerMode(mode) {
+      state.powerMode = mode;
+      const btnAct = document.getElementById('btn-mode-actual');
+      const btnNom = document.getElementById('btn-mode-nominal');
+      if (btnAct && btnNom) {
+        if (mode === 'actual') {
+          btnAct.className = 'px-2.5 py-1 text-xs font-semibold rounded-md bg-volt-500 text-graphite-950';
+          btnNom.className = 'px-2.5 py-1 text-xs font-semibold rounded-md text-slate-300';
+        } else {
+          btnNom.className = 'px-2.5 py-1 text-xs font-semibold rounded-md bg-volt-500 text-graphite-950';
+          btnAct.className = 'px-2.5 py-1 text-xs font-semibold rounded-md text-slate-300';
+        }
+      }
+      renderAll();
+    }
+
+    function toggleAnimation() {
+      state.animating = !state.animating;
+      const dot = document.getElementById('anim-dot');
+      const lbl = document.getElementById('anim-label');
+      if (dot && lbl) {
+        if (state.animating) {
+          dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+          lbl.textContent = 'ПОТОК ВКЛ';
+        } else {
+          dot.className = 'w-2 h-2 rounded-full bg-slate-500';
+          lbl.textContent = 'ПАУЗА';
+        }
+      }
+      renderAll();
+    }
+
+    function showToast(msg) {
+      const box = document.getElementById('toast-box');
+      const txt = document.getElementById('toast-msg');
+      if (!box || !txt) return;
+      txt.textContent = msg;
+      box.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        box.classList.add('hidden');
+      }, 3200);
+    }
+
+    // =========================================================================
+    // PWA МОДУЛЬ: РЕГИСТРАЦИЯ SERVICE WORKER И ГЕНЕРАЦИЯ ИКОНКИ ДЛЯ IOS/ANDROID
+    // =========================================================================
+    function generatePngIconDataUrl(size) {
+      const canvas = document.createElement('canvas');
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return '';
+
+      ctx.fillStyle = '#141619';
+      ctx.fillRect(0, 0, size, size);
+
+      const pad = Math.round(size * 0.06);
+      ctx.strokeStyle = '#FACC15';
+      ctx.lineWidth = Math.max(4, Math.round(size * 0.03));
+      ctx.strokeRect(pad, pad, size - pad * 2, size - pad * 2);
+
+      ctx.fillStyle = '#FACC15';
+      ctx.font = `900 ${Math.round(size * 0.38)}px Arial, sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('4К', size / 2, size * 0.48);
+
+      ctx.fillStyle = '#38BDF8';
+      ctx.font = `700 ${Math.round(size * 0.09)}px monospace`;
+      ctx.fillText('ГИДРО-ПРОЕКТ', size / 2, size * 0.77);
+
+      return canvas.toDataURL('image/png');
+    }
+
+    function initPWA() {
+      const png180 = generatePngIconDataUrl(180);
+      const appleIcon = document.getElementById('pwa-apple-icon');
+      const favIcon = document.getElementById('pwa-favicon');
+      if (appleIcon && png180) appleIcon.href = png180;
+      if (favIcon && png180) favIcon.href = png180;
+
+      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+        navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
+      }
+    }
+
+    // =========================================================================
+    // ФУНКЦИИ РУЧНОГО РЕДАКТИРОВАНИЯ РАДИАТОРОВ И СИНХРОНИЗАЦИИ СХЕМЫ
+    // =========================================================================
+    function syncPipeLengthFromCircuits() {
+      const pipeLenInput = document.getElementById('pnr-pipe-len');
+      if (!pipeLenInput || pipeLenInput.dataset.manualEdited === 'true') return;
+      const totalRads = CIRCUITS_DATA.reduce((sum, c) => sum + c.radiators.length, 0);
+      pipeLenInput.value = Math.max(40, totalRads * 8);
+    }
+
+    function openUpdatedScheme(subView) {
+      state.schemeSubView = subView;
+      switchTab('scheme');
+      setSchemeSubView(subView);
+    }
+
+    function restoreFocusAfterRender(selector) {
+      if (!selector) return;
+      const el = document.querySelector(selector);
+      if (el) {
+        el.focus();
+        const len = String(el.value).length;
+        try { el.setSelectionRange(len, len); } catch (e) {}
+      }
+    }
+
+    function updateCircuitRadiatorCount(circuitId, rawVal, focusSelector) {
+      const c = CIRCUITS_DATA.find(item => item.id === circuitId);
+      if (!c) return;
+      let count = parseInt(rawVal, 10);
+      if (isNaN(count)) return;
+      count = Math.min(30, Math.max(1, count));
+
+      const defaultSec = c.radiators.length > 0
+        ? c.radiators[c.radiators.length - 1].sections
+        : c.sectionsPerRad;
+
+      if (count > c.radiators.length) {
+        while (c.radiators.length < count) {
+          c.radiators.push({ sections: defaultSec });
+        }
+      } else if (count < c.radiators.length) {
+        c.radiators.length = count;
+      }
+
+      c.radiatorsCount = c.radiators.length;
+      if (state.selectedCircuitId === circuitId && state.selectedRadiatorIdx >= count) {
+        state.selectedRadiatorIdx = count - 1;
+      }
+
+      syncPipeLengthFromCircuits();
+      renderAll();
+      restoreFocusAfterRender(focusSelector);
+    }
+
+    function updateCircuitUniformSections(circuitId, rawVal, focusSelector) {
+      const c = CIRCUITS_DATA.find(item => item.id === circuitId);
+      if (!c) return;
+      let sec = parseInt(rawVal, 10);
+      if (isNaN(sec)) return;
+      sec = Math.min(30, Math.max(1, sec));
+
+      c.sectionsPerRad = sec;
+      c.radiators = c.radiators.map(() => ({ sections: sec }));
+      renderAll();
+      restoreFocusAfterRender(focusSelector);
+    }
+
+    function updateCircuitSectionWatts(circuitId, rawVal, focusSelector) {
+      const c = CIRCUITS_DATA.find(item => item.id === circuitId);
+      if (!c) return;
+      let watts = parseInt(rawVal, 10);
+      if (isNaN(watts)) return;
+      watts = Math.min(300, Math.max(40, watts));
+
+      c.wattsPerSectionNominal = watts;
+      renderAll();
+      restoreFocusAfterRender(focusSelector);
+    }
+
+    function updateSingleRadiatorSections(circuitId, radIndex, rawVal, focusSelector) {
+      const c = CIRCUITS_DATA.find(item => item.id === circuitId);
+      if (!c || !c.radiators[radIndex]) return;
+      let sec = parseInt(rawVal, 10);
+      if (isNaN(sec)) return;
+      sec = Math.min(30, Math.max(1, sec));
+
+      c.radiators[radIndex].sections = sec;
+      renderAll();
+      restoreFocusAfterRender(focusSelector);
+    }
+
+    function addRadiatorToSelected() {
+      const c = CIRCUITS_DATA.find(item => item.id === state.selectedCircuitId);
+      if (!c) return;
+      if (c.radiators.length >= 30) {
+        showToast('Достигнут максимум 30 радиаторов в одной ветке');
+        return;
+      }
+      const lastSec = c.radiators.length > 0 ? c.radiators[c.radiators.length - 1].sections : 10;
+      c.radiators.push({ sections: lastSec });
+      c.radiatorsCount = c.radiators.length;
+      syncPipeLengthFromCircuits();
+      renderAll();
+      showToast(`Добавлен радиатор №${c.radiators.length} в контур «${c.name}»`);
+    }
+
+    function removeRadiatorFromSelected(radIndex) {
+      const c = CIRCUITS_DATA.find(item => item.id === state.selectedCircuitId);
+      if (!c) return;
+      if (c.radiators.length <= 1) {
+        showToast('В ветке должен оставаться минимум 1 радиатор');
+        return;
+      }
+      c.radiators.splice(radIndex, 1);
+      c.radiatorsCount = c.radiators.length;
+      if (state.selectedRadiatorIdx >= c.radiators.length) {
+        state.selectedRadiatorIdx = c.radiators.length - 1;
+      }
+      syncPipeLengthFromCircuits();
+      renderAll();
+    }
+
+    function resetCircuitsToDefault() {
+      CIRCUITS_DATA = buildDefaultCircuits();
+      state.selectedRadiatorIdx = 0;
+      const pipeLenInput = document.getElementById('pnr-pipe-len');
+      if (pipeLenInput) {
+        delete pipeLenInput.dataset.manualEdited;
+      }
+      syncPipeLengthFromCircuits();
+      localStorage.removeItem('hydro4k_state_v1');
+      renderAll();
+      showToast('Параметры всех 4 контуров сброшены к исходному проекту');
+    }
+
+    // =========================================================================
+    // ЛОКАЛЬНОЕ АВТОСОХРАНЕНИЕ ДАННЫХ
+    // =========================================================================
+    function saveStateToStorage() {
+      try {
+        const payload = {
+          circuits: CIRCUITS_DATA,
+          tSupply: state.tSupply,
+          deltaT: state.deltaT,
+          tRoom: state.tRoom,
+          checklist: state.checklist
+        };
+        localStorage.setItem('hydro4k_state_v1', JSON.stringify(payload));
+      } catch (e) {}
+    }
+
+    function loadStateFromStorage() {
+      try {
+        const raw = localStorage.getItem('hydro4k_state_v1');
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed.circuits) && parsed.circuits.length === 4) {
+          CIRCUITS_DATA = parsed.circuits;
+        }
+        if (typeof parsed.tSupply === 'number') state.tSupply = parsed.tSupply;
+        if (typeof parsed.deltaT === 'number') state.deltaT = parsed.deltaT;
+        if (typeof parsed.tRoom === 'number') state.tRoom = parsed.tRoom;
+        if (parsed.checklist && typeof parsed.checklist === 'object') {
+          state.checklist = { ...state.checklist, ...parsed.checklist };
+        }
+      } catch (e) {}
+    }
+
+    // =========================================================================
+    // ГЛАВНЫЙ РЕНДЕРИНГ ИНТЕРФЕЙСА
+    // =========================================================================
+    function renderAll() {
+      saveStateToStorage();
+      const summary = calculateSystem();
+      const selectedCircuit = summary.circuits.find(c => c.id === state.selectedCircuitId) || summary.circuits[0];
+
+      updateHeaderDisplays(summary);
+      renderKPICards(summary);
+      renderCircuitSelectors(summary);
+      renderSVGScheme(summary, selectedCircuit);
+      renderInspector(summary, selectedCircuit);
+      renderHydraulicAlert(selectedCircuit);
+      renderCalcTable(summary);
+      renderBalanceView(summary, selectedCircuit);
+      renderCommissioningView(summary);
+      renderBallValveView(summary, selectedCircuit);
+      renderManualPage(summary, selectedCircuit);
+      renderSnipCalculator(summary);
+    }
+
+    // =========================================================================
+    // РАЗДЕЛ 7: РАСЧЁТ ТРЕБУЕМОЙ ТЕМПЕРАТУРЫ ПОДАЧИ ПО НОРМАМ СНиП / СП
+    // =========================================================================
+    function setSnipOutdoorTemp(tempC) {
+      const inp = document.getElementById('snip-tout');
+      if (inp) {
+        inp.value = tempC;
+        renderSnipCalculator();
+      }
+    }
+
+    function applyCalculatedSupplyTemp(reqTSupply, reqDeltaT) {
+      const clampedT = Math.min(80, Math.max(40, Math.round(reqTSupply)));
+      const clampedDt = Math.min(20, Math.max(5, Math.round(reqDeltaT)));
+      state.tSupply = clampedT;
+      state.deltaT = clampedDt;
+
+      const tSupCtrl = document.getElementById('ctrl-tsupply');
+      const dtCtrl = document.getElementById('ctrl-deltat');
+      if (tSupCtrl) tSupCtrl.value = clampedT;
+      if (dtCtrl) dtCtrl.value = clampedDt;
+
+      renderAll();
+      showToast(`Установлена расчётная температура подачи ${clampedT} °C (перепад ${clampedDt} °C)`);
+    }
+
+    function calcRequiredSupplyForTemp(tIn, tOut, areaM2, heightM, qSpecBase, windFactor, deltaT, totalNominalW) {
+      const dTEnv = Math.max(0, tIn - tOut);
+      if (dTEnv === 0) {
+        return { heatLossW: 0, reqTSupply: tIn, reqTReturn: tIn, kLoad: 0 };
+      }
+
+      const heightFactor = Math.pow(heightM / 2.7, 0.75);
+      const heatLossW = areaM2 * qSpecBase * heightFactor * windFactor * (dTEnv / 46.0);
+
+      const loadRatio = Math.max(0.01, heatLossW / Math.max(100, totalNominalW));
+      const reqDeltaTAvg = 70.0 * Math.pow(loadRatio, 1.0 / 1.3);
+
+      const reqTSupply = tIn + reqDeltaTAvg + deltaT / 2.0;
+      const reqTReturn = reqTSupply - deltaT;
+
+      return { heatLossW, reqTSupply, reqTReturn, kLoad: loadRatio };
+    }
+
+    function renderSnipCalculator(externalSummary) {
+      const summary = externalSummary || calculateSystem();
+      const resBox = document.getElementById('snip-results-container');
+      const schedBody = document.getElementById('snip-schedule-body');
+      const chartTin = document.getElementById('snip-chart-tin');
+      if (!resBox) return;
+
+      const areaM2 = Math.max(10, parseFloat(document.getElementById('snip-area')?.value) || 180);
+      const heightM = Math.max(2.0, parseFloat(document.getElementById('snip-height')?.value) || 3.5);
+      const tIn = parseFloat(document.getElementById('snip-tin')?.value) || 20;
+      const tOut = parseFloat(document.getElementById('snip-tout')?.value) ?? -15;
+      const qSpecBase = parseFloat(document.getElementById('snip-insulation')?.value) || 32;
+      const windFactor = parseFloat(document.getElementById('snip-wind')?.value) || 1.13;
+      const deltaT = Math.max(5, parseFloat(document.getElementById('snip-deltat')?.value) || 10);
+
+      if (chartTin) chartTin.textContent = tIn.toFixed(0);
+
+      const totalNominalW = summary.totals.nominalKW * 1000.0;
+      const volumeM3 = areaM2 * heightM;
+      const res = calcRequiredSupplyForTemp(tIn, tOut, areaM2, heightM, qSpecBase, windFactor, deltaT, totalNominalW);
+
+      const reqTSup = res.reqTSupply;
+      const reqTRet = res.reqTReturn;
+      const heatLossKW = res.heatLossW / 1000.0;
+      const specificWm2 = res.heatLossW / areaM2;
+      const specificWm3 = res.heatLossW / volumeM3;
+
+      let statusBadge = '';
+      let statusHint = '';
+      if (reqTSup <= 55) {
+        statusBadge = '<span class="px-2 py-0.5 rounded bg-emerald-500/20 border border-emerald-500/40 text-emerald-400 font-mono text-xs font-bold">НИЗКОТЕМПЕРАТУРНЫЙ РЕЖИМ (ИДЕАЛЬНО ДЛЯ ППР)</span>';
+        statusHint = 'Установленных радиаторов достаточно с запасом: система легко удерживает +' + tIn + ' °C при щадящей температуре полипропилена.';
+      } else if (reqTSup <= 75) {
+        statusBadge = '<span class="px-2 py-0.5 rounded bg-volt-500/20 border border-volt-500/40 text-volt-400 font-mono text-xs font-bold">НОРМАЛЬНЫЙ РЕЖИМ (В ПРЕДЕЛАХ СП 60)</span>';
+        statusHint = 'Расчётная температура укладывается в допустимый диапазон для армированной трубы ППР 25×4.2 мм (до 75 °C).';
+      } else {
+        statusBadge = '<span class="px-2 py-0.5 rounded bg-rose-500/20 border border-rose-500/40 text-rose-400 font-mono text-xs font-bold">ВНИМАНИЕ: ПРЕВЫШЕНИЕ 75 °C ДЛЯ ППР!</span>';
+        statusHint = 'При текущей площади и утеплении установленных секций (' + summary.totals.sections + ' шт.) не хватает — требуется увеличить число секций или утеплить ограждения.';
+      }
+
+      resBox.innerHTML = `
+        <div class="bg-graphite-950 border border-volt-500/50 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <div class="text-[11px] font-mono uppercase text-slate-400">Требуемая температура подачи котла</div>
+            <div class="text-3xl font-mono font-extrabold text-volt-400 mt-0.5">
+              ${reqTSup.toFixed(1)} °C <span class="text-base font-normal text-cyan-400">(обратка ${reqTRet.toFixed(1)} °C)</span>
+            </div>
+            <div class="mt-1.5">${statusBadge}</div>
+          </div>
+          <button onclick="applyCalculatedSupplyTemp(${reqTSup}, ${deltaT})"
+            class="px-4 py-2.5 rounded-lg bg-volt-500 text-graphite-950 font-bold text-xs shrink-0">
+            Применить ${Math.round(reqTSup)} °C к схеме ➔
+          </button>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 font-mono text-xs">
+          <div class="bg-graphite-900 border border-graphite-700 rounded-lg p-2.5">
+            <span class="text-[10px] text-slate-400 block">ТЕПЛОПОТЕРИ ЗДАНИЯ</span>
+            <span class="text-rose-400 font-bold text-sm">${heatLossKW.toFixed(2)} кВт</span>
+          </div>
+          <div class="bg-graphite-900 border border-graphite-700 rounded-lg p-2.5">
+            <span class="text-[10px] text-slate-400 block">УДЕЛЬНЫЕ ПОТЕРИ</span>
+            <span class="text-white font-bold text-sm">${specificWm2.toFixed(1)} Вт/м²</span>
+            <span class="text-[10px] text-slate-400 block">${specificWm3.toFixed(1)} Вт/м³</span>
+          </div>
+          <div class="bg-graphite-900 border border-graphite-700 rounded-lg p-2.5">
+            <span class="text-[10px] text-slate-400 block">ОБЪЁМ ПОМЕЩЕНИЙ</span>
+            <span class="text-cyan-400 font-bold text-sm">${volumeM3.toFixed(0)} м³</span>
+            <span class="text-[10px] text-slate-400 block">H = ${heightM.toFixed(1)} м</span>
+          </div>
+          <div class="bg-graphite-900 border border-graphite-700 rounded-lg p-2.5">
+            <span class="text-[10px] text-slate-400 block">ПАСПОРТ РАДИАТОРОВ</span>
+            <span class="text-emerald-400 font-bold text-sm">${summary.totals.nominalKW.toFixed(2)} кВт</span>
+            <span class="text-[10px] text-slate-400 block">${summary.totals.sections} секц.</span>
+          </div>
+        </div>
+
+        <p class="text-xs text-slate-300 leading-relaxed bg-graphite-900 border border-graphite-700 rounded-lg p-2.5">
+          ${statusHint}
+        </p>
+      `;
+
+      if (schedBody) {
+        const temps = [5, 0, -5, -10, -15, -20, -26];
+        const points = temps.map(t => calcRequiredSupplyForTemp(tIn, t, areaM2, heightM, qSpecBase, windFactor, deltaT, totalNominalW));
+
+        schedBody.innerHTML = `
+          <tr>
+            <td class="py-1.5 text-left text-slate-400">Теплопотери</td>
+            ${points.map(p => `<td class="py-1.5 text-slate-300">${(p.heatLossW / 1000).toFixed(1)} кВт</td>`).join('')}
+          </tr>
+          <tr>
+            <td class="py-1.5 text-left text-volt-400 font-bold">T<sub>подачи</sub></td>
+            ${points.map(p => {
+              const col = p.reqTSupply > 75 ? 'text-rose-400' : p.reqTSupply > 60 ? 'text-amber-400' : 'text-volt-400';
+              return `<td class="py-1.5 font-bold ${col}">${p.reqTSupply.toFixed(0)} °C</td>`;
+            }).join('')}
+          </tr>
+          <tr>
+            <td class="py-1.5 text-left text-cyan-400">T<sub>обратки</sub></td>
+            ${points.map(p => `<td class="py-1.5 text-cyan-400">${p.reqTReturn.toFixed(0)} °C</td>`).join('')}
+          </tr>
+        `;
+      }
+    }
+
+    function updateHeaderDisplays(summary) {
+      const valTsup = document.getElementById('val-tsupply');
+      const valDt = document.getElementById('val-deltat');
+      const legSup = document.getElementById('legend-tsup');
+      const legRet = document.getElementById('legend-tret');
+      const fSup = document.getElementById('formula-tsup');
+      const fRet = document.getElementById('formula-tret');
+      const fLive = document.getElementById('formula-live-values');
+
+      if (valTsup) valTsup.textContent = `${summary.tSupply} °C`;
+      if (valDt) valDt.textContent = `${summary.deltaT} °C`;
+      if (legSup) legSup.textContent = summary.tSupply;
+      if (legRet) legRet.textContent = summary.tReturn;
+      if (fSup) fSup.textContent = `${summary.tSupply} °C`;
+      if (fRet) fRet.textContent = `${summary.tReturn} °C`;
+
+      document.querySelectorAll('.calc-tsup-txt').forEach(el => {
+        el.textContent = summary.tSupply;
+      });
+
+      if (fLive) {
+        fLive.innerHTML = `
+          ΔT<sub>ср</sub> = (${summary.tSupply} + ${summary.tReturn})/2 − ${summary.tRoom} = <span class="text-white font-bold">${summary.deltaTAvg.toFixed(1)} °C</span><br>
+          Коэф. пересчёта K<sub>пер</sub> = <span class="text-emerald-400 font-bold">${summary.conversionFactor.toFixed(3)}</span>
+        `;
+      }
+    }
+
+    function renderKPICards(summary) {
+      const container = document.getElementById('kpi-cards');
+      if (!container) return;
+
+      const modeLabel = state.powerMode === 'actual'
+        ? `Факт при ${summary.tSupply}/${summary.tReturn}°C`
+        : 'Паспорт при ΔT=70°C';
+
+      container.innerHTML = `
+        <div class="bg-graphite-850 border border-graphite-700 rounded-xl p-3">
+          <div class="text-[11px] font-mono uppercase text-slate-400">Суммарная мощность (${modeLabel})</div>
+          <div class="text-xl sm:text-2xl font-mono font-extrabold text-volt-400 mt-0.5">${summary.totals.activeKW.toFixed(2)} кВт</div>
+          <div class="text-[11px] text-slate-400 mt-0.5">Паспорт: ${summary.totals.nominalKW.toFixed(2)} кВт</div>
+        </div>
+        <div class="bg-graphite-850 border border-graphite-700 rounded-xl p-3">
+          <div class="text-[11px] font-mono uppercase text-slate-400">Общий расход теплоносителя</div>
+          <div class="text-xl sm:text-2xl font-mono font-extrabold text-cyan-400 mt-0.5">${summary.totals.flowLMin.toFixed(1)} л/мин</div>
+          <div class="text-[11px] text-slate-400 mt-0.5">${summary.totals.flowKgHour.toFixed(0)} кг/ч при ΔT=${summary.deltaT}°C</div>
+        </div>
+        <div class="bg-graphite-850 border border-graphite-700 rounded-xl p-3">
+          <div class="text-[11px] font-mono uppercase text-slate-400">Приборов / Секций</div>
+          <div class="text-xl sm:text-2xl font-mono font-extrabold text-white mt-0.5">${summary.totals.radiators} шт / ${summary.totals.sections} секц</div>
+          <div class="text-[11px] text-slate-400 mt-0.5">4 независимых контура</div>
+        </div>
+        <div class="bg-graphite-850 border border-graphite-700 rounded-xl p-3">
+          <div class="text-[11px] font-mono uppercase text-slate-400">Магистрали контуров</div>
+          <div class="text-xl sm:text-2xl font-mono font-extrabold text-emerald-400 mt-0.5">ППР 25×4.2</div>
+          <div class="text-[11px] text-slate-400 mt-0.5">d_вн = 16.6 мм • Тройниковая</div>
+        </div>
+        <div class="bg-graphite-850 border border-graphite-700 rounded-xl p-3 col-span-2 lg:col-span-1">
+          <div class="text-[11px] font-mono uppercase text-slate-400">Температурный график</div>
+          <div class="text-xl sm:text-2xl font-mono font-extrabold text-rose-400 mt-0.5">${summary.tSupply}° / ${summary.tReturn}°C</div>
+          <div class="text-[11px] text-slate-400 mt-0.5">K_пересчёта = ${summary.conversionFactor.toFixed(3)}</div>
+        </div>
+      `;
+    }
+
+    function renderCircuitSelectors(summary) {
+      const targets = ['scheme-circuit-selector', 'balance-circuit-tabs', 'bv-circuit-tabs', 'manual-circuit-tabs'];
+      targets.forEach(targetId => {
+        const el = document.getElementById(targetId);
+        if (!el) return;
+        el.innerHTML = summary.circuits.map(c => {
+          const active = c.id === state.selectedCircuitId;
+          const cls = active
+            ? 'bg-volt-500 text-graphite-950 font-bold border-volt-500'
+            : 'bg-graphite-950 text-slate-300 border-graphite-700';
+          return `
+            <button onclick="selectCircuit('${c.id}')" class="px-2.5 py-1 rounded-lg border text-xs font-mono ${cls}">
+              №${c.number} ${c.name} (${c.radiatorsCount})
+            </button>
+          `;
+        }).join('');
+      });
+    }
+
+    // =========================================================================
+    // РЕНДЕРИНГ ИНТЕРАКТИВНОЙ SVG-СХЕМЫ
+    // =========================================================================
+    function renderSVGScheme(summary, selectedCircuit) {
+      const container = document.getElementById('svg-container');
+      const headerTitle = document.getElementById('svg-header-title');
+      if (!container) return;
+
+      const animClassSup = state.animating ? 'pipe-flow-supply' : '';
+      const rotorClass = state.animating ? 'pump-rotor' : '';
+
+      if (state.schemeSubView === 'overview') {
+        if (headerTitle) {
+          headerTitle.textContent = 'ГИДРАВЛИЧЕСКАЯ СХЕМА: КОЛЛЕКТОР 4 КОНТУРА (2 ВВЕРХ / 2 ВНИЗ)';
+        }
+
+        const c1 = summary.circuits[0];
+        const c2 = summary.circuits[1];
+        const c3 = summary.circuits[2];
+        const c4 = summary.circuits[3];
+
+        const renderCircuitBox = (c, x, y, isTop) => {
+          const isSel = c.id === state.selectedCircuitId;
+          const strokeCol = isSel ? '#FACC15' : '#334155';
+          const strokeW = isSel ? 2.5 : 1.5;
+          const flowDuration = Math.max(0.45, Math.min(2.2, 0.7 / Math.max(0.15, c.velocity))).toFixed(2) + 's';
+
+          const pipeXSup = isTop ? (c.id === 'altar' ? 450 : 620) : (c.id === 'toilets' ? 450 : 620);
+          const pipeXRet = pipeXSup + 32;
+          const collYSup = 296;
+          const collYRet = 344;
+          const cardEdgeY = isTop ? y + 252 : y;
+
+          return `
+            <g class="cursor-pointer" onclick="selectCircuit('${c.id}')">
+              <line x1="${pipeXSup}" y1="${collYSup}" x2="${pipeXSup}" y2="${cardEdgeY}" stroke="#7f1d1d" stroke-width="6" />
+              <line x1="${pipeXSup}" y1="${isTop ? collYSup : cardEdgeY}" x2="${pipeXSup}" y2="${isTop ? cardEdgeY : collYSup}"
+                    stroke="#f43f5e" stroke-width="3" class="${animClassSup}" style="--flow-speed:${flowDuration}" />
+
+              <line x1="${pipeXRet}" y1="${collYRet}" x2="${pipeXRet}" y2="${cardEdgeY}" stroke="#0c4a6e" stroke-width="6" />
+              <line x1="${pipeXRet}" y1="${isTop ? cardEdgeY : collYRet}" x2="${pipeXRet}" y2="${isTop ? collYRet : cardEdgeY}"
+                    stroke="#38bdf8" stroke-width="3" class="${animClassSup}" style="--flow-speed:${flowDuration}" />
+
+              <rect x="${x}" y="${y}" width="415" height="252" rx="14" fill="#16191e" stroke="${strokeCol}" stroke-width="${strokeW}" />
+
+              <rect x="${x + 12}" y="${y + 12}" width="391" height="36" rx="8" fill="#1f242c" />
+              <circle cx="${x + 28}" cy="${y + 30}" r="7" fill="${c.colorAccent}" />
+              <text x="${x + 44}" y="${y + 35}" fill="#f8fafc" font-size="14" font-weight="700" font-family="Arial, sans-serif">
+                КОНТУР №${c.number}: «${c.name.toUpperCase()}»
+              </text>
+              <text x="${x + 392}" y="${y + 34}" text-anchor="end" fill="#94a3b8" font-size="11" font-family="monospace">
+                ${isTop ? '▲ ВВЕРХ' : '▼ ВНИЗ'}
+              </text>
+
+              <g transform="translate(${x + 62}, ${y + 115})">
+                <circle cx="0" cy="0" r="28" fill="#0f1216" stroke="#facc15" stroke-width="2.5" />
+                <polygon points="-10,-12 15,0 -10,12" fill="#facc15" class="${rotorClass}" style="--pump-speed:1.6s" />
+                <text x="0" y="44" text-anchor="middle" fill="#fde047" font-size="12" font-weight="700" font-family="monospace">
+                  НАСОС ${c.pump}
+                </text>
+                <text x="0" y="60" text-anchor="middle" fill="#94a3b8" font-size="10" font-family="monospace">
+                  ППР 25×4.2
+                </text>
+              </g>
+
+              <rect x="${x + 124}" y="${y + 60}" width="275" height="128" rx="10" fill="#0f1216" stroke="#2a2f37" stroke-width="1" />
+              <text x="${x + 138}" y="${y + 83}" fill="#e2e8f0" font-size="12" font-weight="600" font-family="Arial, sans-serif">
+                Радиаторов: ${c.radiatorsCount} шт (ср. ${c.sectionsPerRad} секц.)
+              </text>
+              <text x="${x + 138}" y="${y + 104}" fill="#94a3b8" font-size="11" font-family="monospace">
+                Всего: ${c.totalSections} секц. × ${c.wattsPerSectionNominal} Вт
+              </text>
+              <text x="${x + 138}" y="${y + 128}" fill="#facc15" font-size="13" font-weight="700" font-family="monospace">
+                Мощность: ${c.qActiveKW.toFixed(2)} кВт
+              </text>
+              <text x="${x + 138}" y="${y + 150}" fill="#38bdf8" font-size="11.5" font-weight="600" font-family="monospace">
+                Расход: ${c.flowLMin.toFixed(2)} л/мин (${c.flowKgHour.toFixed(0)} кг/ч)
+              </text>
+              <text x="${x + 138}" y="${y + 172}" fill="${c.velocity > 0.75 ? '#fbbf24' : '#34d399'}" font-size="11" font-family="monospace">
+                Скорость v = ${c.velocity.toFixed(2)} м/с
+              </text>
+
+              <rect x="${x + 12}" y="${y + 198}" width="391" height="40" rx="8" fill="#12151a" stroke="#252a32" />
+              <text x="${x + 24}" y="${y + 222}" fill="#94a3b8" font-size="11" font-family="monospace">
+                Тройниковая ветка: [Р1]—[Р2]—...—[Р${c.radiatorsCount}] ➔ Балансировка
+              </text>
+            </g>
+          `;
+        };
+
+        container.innerHTML = `
+          <svg viewBox="0 0 1120 640" class="w-full h-auto max-h-[620px] select-none">
+            <defs>
+              <pattern id="gridPattern" width="24" height="24" patternUnits="userSpaceOnUse">
+                <path d="M 24 0 L 0 0 0 24" fill="none" stroke="#181c22" stroke-width="1"/>
+              </pattern>
+            </defs>
+            <rect width="1120" height="640" fill="url(#gridPattern)" />
+
+            <g transform="translate(24, 265)">
+              <rect x="0" y="0" width="145" height="110" rx="12" fill="#191c20" stroke="#f43f5e" stroke-width="2" />
+              <text x="72" y="28" text-anchor="middle" fill="#f8fafc" font-size="12" font-weight="800" font-family="Arial, sans-serif">КОТЁЛ / ГС</text>
+              <text x="72" y="50" text-anchor="middle" fill="#f43f5e" font-size="12" font-weight="700" font-family="monospace">Tпод = ${summary.tSupply}°C</text>
+              <text x="72" y="70" text-anchor="middle" fill="#38bdf8" font-size="12" font-weight="700" font-family="monospace">Tобр = ${summary.tReturn}°C</text>
+              <text x="72" y="92" text-anchor="middle" fill="#facc15" font-size="11" font-family="monospace">Σ ${summary.totals.activeKW.toFixed(2)} кВт</text>
+            </g>
+
+            <line x1="169" y1="296" x2="360" y2="296" stroke="#7f1d1d" stroke-width="8" />
+            <line x1="169" y1="296" x2="360" y2="296" stroke="#f43f5e" stroke-width="4" class="${animClassSup}" style="--flow-speed:0.8s" />
+
+            <line x1="169" y1="344" x2="360" y2="344" stroke="#0c4a6e" stroke-width="8" />
+            <line x1="360" y1="344" x2="169" y2="344" stroke="#38bdf8" stroke-width="4" class="${animClassSup}" style="--flow-speed:0.8s" />
+
+            <g>
+              <rect x="360" y="282" width="400" height="26" rx="6" fill="#29151a" stroke="#f43f5e" stroke-width="2" />
+              <text x="560" y="299" text-anchor="middle" fill="#fecdd3" font-size="11" font-weight="700" font-family="monospace">
+                ПОДАЮЩИЙ КОЛЛЕКТОР (2 ВВЕРХ / 2 ВНИЗ)
+              </text>
+
+              <rect x="360" y="332" width="400" height="26" rx="6" fill="#0f2537" stroke="#38bdf8" stroke-width="2" />
+              <text x="560" y="349" text-anchor="middle" fill="#bae6fd" font-size="11" font-weight="700" font-family="monospace">
+                ОБРАТНЫЙ КОЛЛЕКТОР + ВОЗДУХООТВОДЧИКИ
+              </text>
+            </g>
+
+            ${renderCircuitBox(c1, 195, 14, true)}
+            ${renderCircuitBox(c2, 665, 14, true)}
+            ${renderCircuitBox(c3, 195, 374, false)}
+            ${renderCircuitBox(c4, 665, 374, false)}
+          </svg>
+        `;
+      } else {
+        if (headerTitle) {
+          headerTitle.textContent = `ДЕТАЛЬНАЯ ТРОЙНИКОВАЯ ВЕТКА: КОНТУР №${selectedCircuit.number} «${selectedCircuit.name.toUpperCase()}» (${selectedCircuit.radiatorsCount} РАД.)`;
+        }
+
+        const rads = selectedCircuit.radiators;
+        const stepX = Math.max(82, Math.min(125, Math.floor(940 / Math.max(1, rads.length))));
+        const totalW = Math.max(1060, 160 + rads.length * stepX);
+
+        const radNodes = rads.map((r, idx) => {
+          const rx = 140 + idx * stepX;
+          const isSel = idx === state.selectedRadiatorIdx;
+          const strokeCol = isSel ? '#FACC15' : '#475569';
+          return `
+            <g class="cursor-pointer" onclick="selectRadiator(${idx})">
+              <circle cx="${rx}" cy="130" r="5" fill="#f43f5e" />
+              <line x1="${rx}" y1="130" x2="${rx}" y2="185" stroke="#f43f5e" stroke-width="3" />
+              <rect x="${rx - 7}" y="152" width="14" height="10" rx="2" fill="#facc15" />
+
+              <rect x="${rx - 28}" y="185" width="56" height="130" rx="6" fill="#1e293b" stroke="${strokeCol}" stroke-width="${isSel ? 2.5 : 1.5}" />
+              <line x1="${rx - 14}" y1="193" x2="${rx - 14}" y2="307" stroke="#334155" stroke-width="2" />
+              <line x1="${rx}" y1="193" x2="${rx}" y2="307" stroke="#334155" stroke-width="2" />
+              <line x1="${rx + 14}" y1="193" x2="${rx + 14}" y2="307" stroke="#334155" stroke-width="2" />
+
+              <text x="${rx}" y="238" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="800" font-family="monospace">Р${r.number}</text>
+              <text x="${rx}" y="256" text-anchor="middle" fill="#fde047" font-size="10.5" font-weight="700" font-family="monospace">${r.sections} с.</text>
+              <text x="${rx}" y="274" text-anchor="middle" fill="#94a3b8" font-size="9.5" font-family="monospace">${Math.round(r.qActiveW)} Вт</text>
+
+              <rect x="${rx - 8}" y="330" width="16" height="12" rx="3" fill="#38bdf8" stroke="#0f172a" />
+              <line x1="${rx}" y1="315" x2="${rx}" y2="375" stroke="#38bdf8" stroke-width="3" />
+              <circle cx="${rx}" cy="375" r="5" fill="#38bdf8" />
+
+              <rect x="${rx - 32}" y="395" width="64" height="44" rx="6" fill="#16191e" stroke="${isSel ? '#facc15' : '#2a2f37'}" />
+              <text x="${rx}" y="413" text-anchor="middle" fill="#facc15" font-size="11" font-weight="700" font-family="monospace">${r.valveTurns} об</text>
+              <text x="${rx}" y="430" text-anchor="middle" fill="#94a3b8" font-size="10" font-family="monospace">ШК ${r.bvFreeAreaPct}%</text>
+            </g>
+          `;
+        }).join('');
+
+        const lastX = 140 + (rads.length - 1) * stepX;
+
+        container.innerHTML = `
+          <svg viewBox="0 0 ${totalW} 480" class="w-full h-auto max-h-[540px] select-none">
+            <rect width="${totalW}" height="480" fill="#101215" />
+
+            <g transform="translate(65, 130)">
+              <circle cx="0" cy="0" r="26" fill="#16191e" stroke="#facc15" stroke-width="2.5" />
+              <polygon points="-8,-10 13,0 -8,10" fill="#facc15" class="${rotorClass}" style="--pump-speed:1.5s" />
+              <text x="0" y="-36" text-anchor="middle" fill="#fde047" font-size="11" font-weight="700" font-family="monospace">
+                ${selectedCircuit.pump}
+              </text>
+            </g>
+
+            <line x1="91" y1="130" x2="${lastX}" y2="130" stroke="#7f1d1d" stroke-width="7" />
+            <line x1="91" y1="130" x2="${lastX}" y2="130" stroke="#f43f5e" stroke-width="3.5" class="${animClassSup}" style="--flow-speed:0.9s" />
+
+            <line x1="45" y1="375" x2="${lastX}" y2="375" stroke="#0c4a6e" stroke-width="7" />
+            <line x1="${lastX}" y1="375" x2="45" y2="375" stroke="#38bdf8" stroke-width="3.5" class="${animClassSup}" style="--flow-speed:0.9s" />
+
+            ${radNodes}
+
+            <text x="45" y="465" fill="#94a3b8" font-size="11" font-family="monospace">
+              Направление потока: от насоса ${selectedCircuit.pump} (слева) к тупиковому радиатору №${rads.length} (справа)
+            </text>
+          </svg>
+        `;
+      }
+    }
+
+    // =========================================================================
+    // ИНСПЕКТОР ОБЪЕКТА И ДИАГНОСТИКА ГИДРАВЛИКИ
+    // =========================================================================
+    function renderInspector(summary, selectedCircuit) {
+      const panel = document.getElementById('inspector-panel');
+      if (!panel) return;
+
+      const rad = selectedCircuit.radiators[state.selectedRadiatorIdx] || selectedCircuit.radiators[0];
+
+      panel.innerHTML = `
+        <div class="flex items-center justify-between border-b border-graphite-700 pb-2.5 mb-3">
+          <div>
+            <span class="text-[11px] font-mono uppercase text-slate-400">Инспектор контура №${selectedCircuit.number}</span>
+            <h3 class="text-base font-bold text-white">Контур «${selectedCircuit.name}»</h3>
+          </div>
+          <span class="px-2.5 py-1 rounded bg-volt-500/15 border border-volt-500/40 font-mono text-xs font-bold text-volt-400">
+            Насос ${selectedCircuit.pump}
+          </span>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5 text-xs font-mono mb-3">
+          <div class="bg-graphite-900 p-2.5 rounded-lg border border-graphite-700">
+            <span class="text-slate-400 block text-[10px]">МОЩНОСТЬ КОНТУРА</span>
+            <span class="text-volt-400 font-bold text-sm">${selectedCircuit.qActiveKW.toFixed(2)} кВт</span>
+          </div>
+          <div class="bg-graphite-900 p-2.5 rounded-lg border border-graphite-700">
+            <span class="text-slate-400 block text-[10px]">РАСХОД ТЕПЛОНОСИТЕЛЯ</span>
+            <span class="text-cyan-400 font-bold text-sm">${selectedCircuit.flowLMin.toFixed(2)} л/мин</span>
+          </div>
+          <div class="bg-graphite-900 p-2.5 rounded-lg border border-graphite-700">
+            <span class="text-slate-400 block text-[10px]">СКОРОСТЬ В ППР 25×4.2</span>
+            <span class="text-white font-bold text-sm">${selectedCircuit.velocity.toFixed(2)} м/с</span>
+          </div>
+          <div class="bg-graphite-900 p-2.5 rounded-lg border border-graphite-700">
+            <span class="text-slate-400 block text-[10px]">ПОТЕРИ НАПОРА ВЕТКИ</span>
+            <span class="text-emerald-400 font-bold text-sm">${selectedCircuit.totalBranchLossM.toFixed(2)} м вод.ст.</span>
+          </div>
+        </div>
+
+        ${rad ? `
+          <div class="bg-graphite-950 border border-graphite-700 rounded-lg p-3 space-y-1.5 text-xs font-mono">
+            <div class="flex items-center justify-between text-volt-400 font-bold">
+              <span>Выбранный радиатор №${rad.number} из ${selectedCircuit.radiatorsCount}</span>
+              <span>${rad.sections} секций</span>
+            </div>
+            <div class="flex justify-between text-slate-300">
+              <span>Теплоотдача прибора:</span>
+              <span class="text-white font-semibold">${Math.round(rad.qActiveW)} Вт (${rad.flowLMin.toFixed(2)} л/мин)</span>
+            </div>
+            <div class="flex justify-between text-slate-300">
+              <span>Балансировочный клапан:</span>
+              <span class="text-volt-400 font-bold">${rad.valveTurns} оборота (${rad.openPercent}%)</span>
+            </div>
+            <div class="flex justify-between text-slate-300">
+              <span>Аналог шаровым краном:</span>
+              <span class="text-amber-400 font-bold">${rad.bvFreeAreaPct === 100 ? 'Открыт на 100% (поворот 0°)' : `Открыт на ${rad.bvFreeAreaPct}% (повернуть на ${rad.bvAngle}°)`}</span>
+            </div>
+          </div>
+        ` : ''}
+      `;
+    }
+
+    function renderHydraulicAlert(c) {
+      const box = document.getElementById('hydraulic-alert-box');
+      if (!box) return;
+
+      const isHigh = c.velocity > 0.75;
+      box.className = isHigh
+        ? 'bg-graphite-850 border border-amber-500/50 rounded-xl p-4'
+        : 'bg-graphite-850 border border-emerald-500/40 rounded-xl p-4';
+
+      box.innerHTML = `
+        <div class="flex items-center gap-2 mb-1.5">
+          <span class="w-2.5 h-2.5 rounded-full ${isHigh ? 'bg-amber-400' : 'bg-emerald-400'}"></span>
+          <h4 class="text-xs font-bold uppercase tracking-wide ${isHigh ? 'text-amber-400' : 'text-emerald-400'}">
+            Гидравлическая диагностика: «${c.name}»
+          </h4>
+        </div>
+        <p class="text-xs text-slate-300 leading-relaxed">
+          В трубе ППР 25×4.2 мм (внутренний диаметр 16.6 мм) расчётная скорость потока составляет
+          <strong class="text-white font-mono">${c.velocity.toFixed(2)} м/с</strong> при удельных потерях
+          <strong class="text-white font-mono">${Math.round(c.pressureLossPaM)} Па/м</strong>.
+          Рекомендуемый режим насоса ${c.pump}: <strong class="text-volt-400">${c.recommendedSpeed}</strong>.
+        </p>
+      `;
+    }
+
+    // =========================================================================
+    // РАЗДЕЛ 2: ТАБЛИЦА ТЕПЛОВОГО И ГИДРАВЛИЧЕСКОГО РАСЧЁТА
+    // =========================================================================
+    function renderCalcTable(summary) {
+      const tbody = document.getElementById('calc-table-body');
+      const tfoot = document.getElementById('calc-table-foot');
+      const cardsBox = document.getElementById('hydraulic-analysis-cards');
+      if (!tbody || !tfoot) return;
+
+      tbody.innerHTML = summary.circuits.map(c => {
+        const velColor = c.velocity > 0.85 ? 'text-amber-400' : 'text-emerald-400';
+        return `
+          <tr>
+            <td class="p-3 font-sans">
+              <div class="font-bold text-white">№${c.number}. ${c.name}</div>
+              <div class="text-[11px] text-slate-400">${c.directionLabel}</div>
+            </td>
+            <td class="p-3 text-volt-400 font-bold">${c.pump}</td>
+            <td class="p-3 text-center text-slate-200">${c.radiatorsCount} × ${c.sectionsPerRad} (${c.totalSections} с.)</td>
+            <td class="p-3 text-right text-slate-400">${(c.qNominalW / 1000).toFixed(2)} кВт</td>
+            <td class="p-3 text-right font-bold text-volt-400">${(c.qActualW / 1000).toFixed(2)} кВт</td>
+            <td class="p-3 text-right text-slate-200">${c.flowKgHour.toFixed(0)}</td>
+            <td class="p-3 text-right text-cyan-400 font-bold">${c.flowLMin.toFixed(2)}</td>
+            <td class="p-3 text-right font-bold ${velColor}">${c.velocity.toFixed(2)} м/с</td>
+            <td class="p-3 text-right text-slate-300">${Math.round(c.pressureLossPaM)} Па/м</td>
+            <td class="p-3 text-center text-xs font-sans text-slate-300">${c.recommendedSpeed}</td>
+          </tr>
+        `;
+      }).join('');
+
+      tfoot.innerHTML = `
+        <tr class="text-white">
+          <td class="p-3 font-sans" colspan="2">ИТОГО ПО СИСТЕМЕ (4 КОНТУРА)</td>
+          <td class="p-3 text-center">${summary.totals.radiators} рад. / ${summary.totals.sections} секц.</td>
+          <td class="p-3 text-right text-slate-400">${summary.totals.nominalKW.toFixed(2)} кВт</td>
+          <td class="p-3 text-right text-volt-400 text-base">${summary.totals.actualKW.toFixed(2)} кВт</td>
+          <td class="p-3 text-right">${summary.totals.flowKgHour.toFixed(0)} кг/ч</td>
+          <td class="p-3 text-right text-cyan-400">${summary.totals.flowLMin.toFixed(2)} л/м</td>
+          <td class="p-3 text-right text-slate-400">—</td>
+          <td class="p-3 text-right text-slate-400">—</td>
+          <td class="p-3 text-center font-sans text-xs text-emerald-400">Баланс обеспечен</td>
+        </tr>
+      `;
+
+      if (cardsBox) {
+        cardsBox.innerHTML = summary.circuits.map(c => `
+          <div class="bg-graphite-850 border border-graphite-700 rounded-xl p-4 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-sm text-white">Контур №${c.number} «${c.name}» • Насос ${c.pump}</span>
+              <span class="font-mono text-xs px-2 py-0.5 rounded bg-graphite-950 border border-graphite-700 text-volt-400">
+                ΔP_ветки = ${c.totalBranchLossM.toFixed(2)} м вод.ст.
+              </span>
+            </div>
+            <p class="text-xs text-slate-300 leading-relaxed">
+              При подаче <span class="font-mono text-white">${summary.tSupply} °C</span> и перепаде <span class="font-mono text-white">${summary.deltaT} °C</span> фактическая теплоотдача составляет <strong class="text-volt-400">${(c.qActualW / 1000).toFixed(2)} кВт</strong> (паспортная при ΔT=70°C: ${(c.qNominalW / 1000).toFixed(2)} кВт). Рекомендуемая уставка: <strong>${c.recommendedSpeed}</strong>.
+            </p>
+          </div>
+        `).join('');
+      }
+    }
+
+    // =========================================================================
+    // РАЗДЕЛ 3: БАЛАНСИРОВКА КЛАПАНАМИ
+    // =========================================================================
+    function renderBalanceView(summary, selectedCircuit) {
+      const targetRetEl = document.getElementById('bal-target-ret');
+      const chartEl = document.getElementById('balance-mini-chart');
+      const tbody = document.getElementById('balance-table-body');
+
+      if (targetRetEl) targetRetEl.textContent = `${summary.tReturn.toFixed(1)} °C`;
+
+      if (chartEl) {
+        chartEl.innerHTML = selectedCircuit.radiators.map(r => {
+          const hPct = Math.max(15, r.openPercent);
+          return `
+            <div class="flex-1 flex flex-col items-center justify-end h-full gap-1">
+              <span class="text-[9px] font-mono text-volt-400">${r.valveTurns}</span>
+              <div class="w-full bg-volt-500/80 rounded-t" style="height:${hPct}%"></div>
+              <span class="text-[9px] font-mono text-slate-400">Р${r.number}</span>
+            </div>
+          `;
+        }).join('');
+      }
+
+      if (tbody) {
+        tbody.innerHTML = selectedCircuit.radiators.map((r, idx) => {
+          const posText = idx === 0
+            ? 'Первый у коллектора (макс. напор)'
+            : idx === selectedCircuit.radiators.length - 1
+              ? 'Тупиковый в конце ветки (полн. откр.)'
+              : `Промежуточный узел ветки`;
+          return `
+            <tr>
+              <td class="p-3 font-bold text-white">Р${r.number}</td>
+              <td class="p-3 font-sans text-xs text-slate-300">${posText}</td>
+              <td class="p-3 text-center text-slate-200">${r.sections}</td>
+              <td class="p-3 text-right text-slate-200">${Math.round(r.qActiveW)} Вт</td>
+              <td class="p-3 text-right text-cyan-400">${r.flowLMin.toFixed(2)}</td>
+              <td class="p-3 text-right text-slate-400">+${r.excessHeadKpa.toFixed(2)} кПа</td>
+              <td class="p-3 text-center font-bold text-volt-400">${r.valveTurns.toFixed(2)} об.</td>
+              <td class="p-3">
+                <div class="w-28 bg-graphite-950 h-2 rounded-full overflow-hidden border border-graphite-700">
+                  <div class="bg-volt-500 h-full" style="width:${r.openPercent}%"></div>
+                </div>
+              </td>
+              <td class="p-3 text-right font-bold text-cyan-400">${r.targetReturnTemp.toFixed(1)} °C</td>
+            </tr>
+          `;
+        }).join('');
+      }
+    }
+
+    // =========================================================================
+    // РАЗДЕЛ 4: ВВОД В ЭКСПЛУАТАЦИЮ (ПНР)
+    // =========================================================================
+    function renderCommissioningView(summary) {
+      const resBox = document.getElementById('pnr-results-box');
+      const listBox = document.getElementById('checklist-container');
+      const progTxt = document.getElementById('checklist-progress-txt');
+      const progBar = document.getElementById('checklist-progress-bar');
+
+      const pipeLen = parseFloat(document.getElementById('pnr-pipe-len')?.value) || 288;
+      const secVol = parseFloat(document.getElementById('pnr-sec-vol')?.value) || 0.28;
+      const boilerVol = parseFloat(document.getElementById('pnr-boiler-vol')?.value) || 35;
+      const heightM = parseFloat(document.getElementById('pnr-height')?.value) || 7.5;
+      const pWork = parseFloat(document.getElementById('pnr-pwork')?.value) || 1.5;
+      const fluidType = document.getElementById('pnr-fluid')?.value || 'water';
+
+      const volPipes = pipeLen * 0.2164;
+      const volRads = summary.totals.sections * secVol;
+      const totalVolL = volPipes + volRads + boilerVol;
+
+      const kFluid = fluidType === 'glycol' ? 1.15 : 1.0;
+      const expansionCoeff = 0.015 * kFluid;
+      const pStatic = heightM / 10.0;
+      const pAirTank = +(pStatic + 0.2).toFixed(2);
+      const pMax = 2.5;
+      const efficiency = ((pMax + 1) - (pAirTank + 1)) / (pMax + 1);
+      const rawTankL = (totalVolL * expansionCoeff) / Math.max(0.15, efficiency) * 1.25;
+      const stdTanks = [8, 12, 18, 24, 35, 50, 80];
+      const recommendedTank = stdTanks.find(v => v >= rawTankL) || 50;
+
+      const pTest = Math.max(2.5, +(pWork * 1.5).toFixed(2));
+
+      if (resBox) {
+        resBox.innerHTML = `
+          <div class="flex justify-between text-slate-300">
+            <span>Объём в трубах ППР 25×4.2 (${pipeLen} м):</span>
+            <span class="text-white font-bold">${volPipes.toFixed(1)} л</span>
+          </div>
+          <div class="flex justify-between text-slate-300">
+            <span>Объём в радиаторах (${summary.totals.sections} секц.):</span>
+            <span class="text-white font-bold">${volRads.toFixed(1)} л</span>
+          </div>
+          <div class="flex justify-between text-volt-400 font-bold border-t border-graphite-800 pt-1.5">
+            <span>ОБЩИЙ ОБЪЁМ ТЕПЛОНОСИТЕЛЯ:</span>
+            <span>${totalVolL.toFixed(1)} л</span>
+          </div>
+          <div class="flex justify-between text-cyan-400 font-bold pt-1">
+            <span>Расширительный бак (рекоменд.):</span>
+            <span>${recommendedTank} л (расч. ${rawTankL.toFixed(1)} л)</span>
+          </div>
+          <div class="flex justify-between text-slate-300">
+            <span>Давление воздуха в пустом РБ:</span>
+            <span class="text-white font-bold">${pAirTank} бар (H_ст = ${heightM} м)</span>
+          </div>
+          <div class="flex justify-between text-emerald-400 font-bold">
+            <span>Давление холодной опрессовки (30 мин):</span>
+            <span>${pTest} бар</span>
+          </div>
+        `;
+      }
+
+      if (listBox) {
+        const doneCount = CHECKLIST_ITEMS.filter(item => state.checklist[item.id]).length;
+        if (progTxt) progTxt.textContent = `${doneCount} / ${CHECKLIST_ITEMS.length}`;
+        if (progBar) progBar.style.width = `${Math.round((doneCount / CHECKLIST_ITEMS.length) * 100)}%`;
+
+        listBox.innerHTML = CHECKLIST_ITEMS.map(item => {
+          const checked = !!state.checklist[item.id];
+          return `
+            <label class="flex items-start gap-3 p-3 rounded-lg border ${checked ? 'bg-graphite-900 border-emerald-500/40' : 'bg-graphite-950 border-graphite-700'} cursor-pointer">
+              <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleChecklistItem('${item.id}')"
+                class="mt-1 w-4 h-4 rounded cursor-pointer">
+              <div class="flex-1">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="px-1.5 py-0.5 text-[10px] font-mono uppercase rounded bg-graphite-800 text-volt-400">${item.stage}</span>
+                  <span class="text-xs sm:text-sm font-semibold ${checked ? 'line-through text-slate-400' : 'text-white'} print-text-dark">${item.title}</span>
+                </div>
+                <p class="text-xs text-slate-400 mt-1">${item.desc}</p>
+              </div>
+            </label>
+          `;
+        }).join('');
+      }
+    }
+
+    function toggleChecklistItem(id) {
+      state.checklist[id] = !state.checklist[id];
+      renderAll();
+    }
+
+    function copyCommissioningReport() {
+      const summary = calculateSystem();
+      const text = [
+        `ПРОТОКОЛ РАСЧЁТА СИСТЕМЫ ОТОПЛЕНИЯ (4 КОНТУРА, ППР d25x4.2)`,
+        `Температурный график: ${summary.tSupply}/${summary.tReturn} °C (ΔT = ${summary.deltaT} °C)`,
+        `Суммарная мощность: ${summary.totals.actualKW.toFixed(2)} кВт (паспорт ${summary.totals.nominalKW.toFixed(2)} кВт)`,
+        `Общий расход теплоносителя: ${summary.totals.flowLMin.toFixed(2)} л/мин (${summary.totals.flowKgHour.toFixed(0)} кг/ч)`,
+        ...summary.circuits.map(c => `- Контур №${c.number} «${c.name}» (насос ${c.pump}): ${c.radiatorsCount} рад., ${c.totalSections} секц., ${(c.qActualW / 1000).toFixed(2)} кВт, скорость ${c.velocity.toFixed(2)} м/с`)
+      ].join('\n');
+
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast('Сводка ПНР скопирована в буфер обмена');
+    }
+
+    // =========================================================================
+    // РАЗДЕЛ 5: БАЛАНСИРОВКА ШАРОВЫМИ КРАНАМИ
+    // =========================================================================
+    function renderBallValveView(summary, selectedCircuit) {
+      const rad = selectedCircuit.radiators[state.selectedRadiatorIdx] || selectedCircuit.radiators[0];
+      const badgeEl = document.getElementById('bv-gauge-badge');
+      const svgBox = document.getElementById('bv-valve-svg-box');
+      const sumEl = document.getElementById('bv-gauge-summary');
+      const tbody = document.getElementById('bv-table-body');
+
+      document.querySelectorAll('.bv-target-ret').forEach(el => {
+        el.textContent = `${summary.tReturn.toFixed(1)} °C`;
+      });
+
+      if (badgeEl && rad) {
+        badgeEl.textContent = `Контур «${selectedCircuit.name}» • Рад. №${rad.number}`;
+      }
+
+      if (sumEl && rad) {
+        sumEl.innerHTML = `
+          <div class="text-emerald-400 font-bold">Открытие: ${rad.bvFreeAreaPct}%</div>
+          <div class="text-volt-400 text-[11px]">Поворот ручки: ${rad.bvAngle}°</div>
+        `;
+      }
+
+      if (svgBox && rad) {
+        const angle = rad.bvAngle;
+        const openPct = rad.bvFreeAreaPct;
+        svgBox.innerHTML = `
+          <svg viewBox="0 0 280 210" class="w-full max-w-[280px] h-auto select-none">
+            <rect x="20" y="92" width="240" height="26" rx="4" fill="#0c4a6e" stroke="#38bdf8" stroke-width="1.5" />
+            <text x="32" y="109" fill="#bae6fd" font-size="10" font-family="monospace">ОБРАТКА ➔</text>
+
+            <path d="M 140 35 A 70 70 0 0 1 210 105" fill="none" stroke="#475569" stroke-width="2" stroke-dasharray="4 3" />
+            <text x="214" y="109" fill="#34d399" font-size="10" font-weight="700" font-family="monospace">100% ОТКР</text>
+            <text x="140" y="24" text-anchor="middle" fill="#f43f5e" font-size="10" font-weight="700" font-family="monospace">0% ЗАКР (90°)</text>
+
+            <circle cx="140" cy="105" r="24" fill="#1e293b" stroke="#94a3b8" stroke-width="2" />
+
+            <g transform="translate(140, 105) rotate(${-angle})">
+              <rect x="-8" y="-6" width="82" height="12" rx="5" fill="#facc15" stroke="#141619" stroke-width="1.5" />
+              <circle cx="0" cy="0" r="6" fill="#141619" />
+            </g>
+
+            <text x="140" y="172" text-anchor="middle" fill="#34d399" font-size="13" font-weight="800" font-family="monospace">
+              ОТКРЫТИЕ КРАНА: ${openPct}%
+            </text>
+            <text x="140" y="190" text-anchor="middle" fill="#94a3b8" font-size="10.5" font-family="Arial, sans-serif">
+              ${openPct === 100 ? 'Полностью открыт (ручка вдоль трубы, 0°)' : `Прикрыт на ${angle}° от положения 100%`}
+            </text>
+          </svg>
+        `;
+      }
+
+      if (tbody) {
+        tbody.innerHTML = selectedCircuit.radiators.map((r, idx) => {
+          const isSel = idx === state.selectedRadiatorIdx;
+          const zoneLabel = idx === 0
+            ? 'Ближний к коллектору'
+            : idx === selectedCircuit.radiators.length - 1
+              ? 'Дальний (тупиковый)'
+              : 'Средняя зона ветки';
+          return `
+            <tr onclick="selectRadiator(${idx})" class="cursor-pointer ${isSel ? 'bg-volt-500/10' : ''}">
+              <td class="p-3 font-bold text-white">Р${r.number}</td>
+              <td class="p-3 font-sans text-xs text-slate-300">${zoneLabel}</td>
+              <td class="p-3 text-center text-slate-200">${r.sections}</td>
+              <td class="p-3 text-right text-slate-200">${Math.round(r.qActiveW)} Вт</td>
+              <td class="p-3 text-center font-bold text-emerald-400">${r.bvFreeAreaPct}%</td>
+              <td class="p-3 text-center font-bold text-volt-400">${r.bvAngle}°</td>
+              <td class="p-3 text-center text-slate-400">12–15 мин</td>
+              <td class="p-3 text-right font-bold text-cyan-400">${r.targetReturnTemp.toFixed(1)} °C</td>
+              <td class="p-3 text-xs text-amber-400">${r.bvFreeAreaPct === 100 ? '100% откр. (вдоль трубы)' : `Открыт на ${r.bvFreeAreaPct}% (поворот ${r.bvAngle}°)`}</td>
+            </tr>
+          `;
+        }).join('');
+      }
+    }
+
+    // =========================================================================
+    // РАЗДЕЛ 6: РУЧНОЙ ВВОД КОЛИЧЕСТВА РАДИАТОРОВ И СЕКЦИЙ
+    // =========================================================================
+    function renderManualPage(summary, selectedCircuit) {
+      const grid = document.getElementById('manual-circuits-grid');
+      const radListEl = document.getElementById('manual-radiators-list');
+      const liveSummaryEl = document.getElementById('manual-live-summary');
+
+      if (liveSummaryEl) {
+        liveSummaryEl.innerHTML = `
+          <div class="text-slate-300">
+            Активная ветка: <span class="text-volt-400 font-bold">№${selectedCircuit.number} «${selectedCircuit.name}»</span>
+            (${selectedCircuit.radiatorsCount} рад., ${selectedCircuit.totalSections} секц.)
+          </div>
+          <div class="flex flex-wrap gap-3 text-slate-300">
+            <span>Мощность: <strong class="text-volt-400">${selectedCircuit.qActiveKW.toFixed(2)} кВт</strong></span>
+            <span>Расход: <strong class="text-cyan-400">${selectedCircuit.flowLMin.toFixed(2)} л/мин</strong></span>
+            <span>Скорость: <strong class="text-emerald-400">${selectedCircuit.velocity.toFixed(2)} м/с</strong></span>
+          </div>
+        `;
+      }
+
+      if (grid) {
+        grid.innerHTML = summary.circuits.map(c => {
+          const isSel = c.id === state.selectedCircuitId;
+          return `
+            <div class="bg-graphite-850 border ${isSel ? 'border-volt-500' : 'border-graphite-700'} rounded-xl p-4 space-y-3">
+              <div class="flex items-center justify-between">
+                <div>
+                  <span class="text-[10px] font-mono uppercase text-slate-400">Контур №${c.number} • Насос ${c.pump}</span>
+                  <h3 class="text-sm font-bold text-white">${c.name}</h3>
+                </div>
+                <button onclick="selectCircuit('${c.id}')" class="px-2 py-1 rounded text-[11px] font-mono ${isSel ? 'bg-volt-500 text-graphite-950 font-bold' : 'bg-graphite-950 text-slate-300 border border-graphite-700'}">
+                  ${isSel ? 'Выбран' : 'Выбрать'}
+                </button>
+              </div>
+
+              <div class="bg-graphite-900 border border-graphite-700 rounded-lg p-2.5">
+                <label class="text-[11px] text-slate-400 block mb-1.5">Количество радиаторов в ветке (шт):</label>
+                <div class="flex items-center gap-1.5">
+                  <button onclick="updateCircuitRadiatorCount('${c.id}', ${c.radiatorsCount - 1})"
+                    class="w-8 h-8 rounded bg-graphite-800 border border-graphite-600 font-mono font-bold text-white">−</button>
+                  <input data-manual-count="${c.id}" type="number" min="1" max="30" value="${c.radiatorsCount}"
+                    oninput="updateCircuitRadiatorCount('${c.id}', this.value, '[data-manual-count=\\'${c.id}\\']')"
+                    onchange="updateCircuitRadiatorCount('${c.id}', this.value)"
+                    class="flex-1 bg-graphite-950 border border-graphite-600 rounded h-8 text-center font-mono font-bold text-volt-400 text-sm">
+                  <button onclick="updateCircuitRadiatorCount('${c.id}', ${c.radiatorsCount + 1})"
+                    class="w-8 h-8 rounded bg-graphite-800 border border-graphite-600 font-mono font-bold text-white">+</button>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2 text-xs">
+                <div class="bg-graphite-900 border border-graphite-700 rounded-lg p-2">
+                  <label class="text-[10px] text-slate-400 block mb-1">Секций (всем):</label>
+                  <input data-manual-sec="${c.id}" type="number" min="1" max="30" value="${Math.round(c.sectionsPerRad)}"
+                    oninput="updateCircuitUniformSections('${c.id}', this.value, '[data-manual-sec=\\'${c.id}\\']')"
+                    onchange="updateCircuitUniformSections('${c.id}', this.value)"
+                    class="w-full bg-graphite-950 border border-graphite-600 rounded px-2 py-1 font-mono text-white text-center font-bold">
+                </div>
+                <div class="bg-graphite-900 border border-graphite-700 rounded-lg p-2">
+                  <label class="text-[10px] text-slate-400 block mb-1">Вт / секц. (пасп):</label>
+                  <input data-manual-watts="${c.id}" type="number" min="40" max="300" step="5" value="${c.wattsPerSectionNominal}"
+                    oninput="updateCircuitSectionWatts('${c.id}', this.value, '[data-manual-watts=\\'${c.id}\\']')"
+                    onchange="updateCircuitSectionWatts('${c.id}', this.value)"
+                    class="w-full bg-graphite-950 border border-graphite-600 rounded px-2 py-1 font-mono text-white text-center font-bold">
+                </div>
+              </div>
+
+              <div class="pt-1 border-t border-graphite-700 flex items-center justify-between font-mono text-xs">
+                <span class="text-slate-400">Всего: ${c.totalSections} секц.</span>
+                <span class="text-volt-400 font-bold">${c.qActiveKW.toFixed(2)} кВт • ${c.velocity.toFixed(2)} м/с</span>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      if (radListEl) {
+        radListEl.innerHTML = selectedCircuit.radiators.map((r, idx) => `
+          <div class="bg-graphite-900 border border-graphite-700 rounded-xl p-3 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="font-mono text-xs font-bold text-volt-400">Радиатор №${r.number}</span>
+              <button onclick="removeRadiatorFromSelected(${idx})" title="Удалить радиатор"
+                class="text-xs text-slate-400 font-mono px-1.5 py-0.5 rounded bg-graphite-950 border border-graphite-700">
+                ✕
+              </button>
+            </div>
+            <div>
+              <label class="text-[10px] text-slate-400 block mb-1">Число секций:</label>
+              <input data-single-rad="${selectedCircuit.id}-${idx}" type="number" min="1" max="30" value="${r.sections}"
+                oninput="updateSingleRadiatorSections('${selectedCircuit.id}', ${idx}, this.value, '[data-single-rad=\\'${selectedCircuit.id}-${idx}\\']')"
+                onchange="updateSingleRadiatorSections('${selectedCircuit.id}', ${idx}, this.value)"
+                class="w-full bg-graphite-950 border border-graphite-600 rounded px-2 py-1 font-mono text-sm font-bold text-white text-center">
+            </div>
+            <div class="flex justify-between text-[11px] font-mono text-slate-400 pt-1 border-t border-graphite-800">
+              <span>${Math.round(r.qActiveW)} Вт</span>
+              <span class="text-cyan-400">${r.valveTurns} об</span>
+            </div>
+          </div>
+        `).join('');
+      }
+    }
+
+    // =========================================================================
+    // ИНИЦИАЛИЗАЦИЯ ПРИ ЗАГРУЗКЕ СТРАНИЦЫ
+    // =========================================================================
+    document.addEventListener('DOMContentLoaded', () => {
+      loadStateFromStorage();
+      initPWA();
+
+      const tSupCtrl = document.getElementById('ctrl-tsupply');
+      const dtCtrl = document.getElementById('ctrl-deltat');
+      const tRoomCtrl = document.getElementById('ctrl-troom');
+      const pnrPipeInput = document.getElementById('pnr-pipe-len');
+
+      if (tSupCtrl) {
+        tSupCtrl.value = state.tSupply;
+        tSupCtrl.addEventListener('input', (e) => {
+          state.tSupply = parseInt(e.target.value, 10) || 52;
+          renderAll();
+        });
+      }
+      if (dtCtrl) {
+        dtCtrl.value = state.deltaT;
+        dtCtrl.addEventListener('input', (e) => {
+          state.deltaT = parseInt(e.target.value, 10) || 10;
+          renderAll();
+        });
+      }
+      if (tRoomCtrl) {
+        tRoomCtrl.value = state.tRoom;
+        tRoomCtrl.addEventListener('input', (e) => {
+          state.tRoom = parseInt(e.target.value, 10) || 20;
+          renderAll();
+        });
+      }
+      if (pnrPipeInput) {
+        pnrPipeInput.addEventListener('input', () => {
+          pnrPipeInput.dataset.manualEdited = 'true';
+          renderAll();
+        });
+      }
+
+      ['pnr-sec-vol', 'pnr-boiler-vol', 'pnr-height', 'pnr-pwork', 'pnr-fluid'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.addEventListener('input', () => renderAll());
+          el.addEventListener('change', () => renderAll());
+        }
+      });
+
+      syncPipeLengthFromCircuits();
+      renderAll();
+    });
+  </script>
+</body>
+</html>
